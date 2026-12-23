@@ -984,7 +984,7 @@ function changeCell(now, d) {
 function drawTop(box, list) {
   box.innerHTML = "";
   const dKey = (k) => "d" + k[0].toUpperCase() + k.slice(1);
-  // the KvK info table's columns: power, max power, the fights, then unit focus (addFocus) and the merits by unit type
+  // the KvK info table's columns: power, max power, the fights, then the merits by unit type; unit focus last (addFocus)
   const bars = metricCols([["power", "cPower"], ["powerMax", "cPowerMax"], ...METRICS], list)
     // ordered by the change since the KvK opened; the bar is its size, rise or fall alike, as everywhere a change is shown
     .map((c) => ({ ...c, get: (r) => r[dKey(c.key)], bar: (r) => Math.abs(r[dKey(c.key)] ?? 0), max: list.reduce((m, r) => Math.max(m, Math.abs(r[dKey(c.key)] ?? 0)), 0),

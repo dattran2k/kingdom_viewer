@@ -8,10 +8,10 @@ const KS = window.KS, { state, tr, $, numFmt } = KS;
 Object.assign(KS.T.vi, {
   navKingdom: "Kingdom", navCompare: "Ghép cặp", openSource: "Mã nguồn mở trên GitHub",
   xSide: "Phe", xAdd: "+ Kingdom", xRemove: "Bỏ", xEmpty: "Thêm kingdom vào cả hai phe để xem so sánh.",
-  xPlayers: "người", xReset: "Đặt lại", xFull: "Đầy đủ", xShort: "Rút gọn", xViewTip: "Đầy đủ: mọi chỉ số. Rút gọn: người chơi, Decor max, Pet max, điểm di cư, LC max, công trạng",
-  xdDuels: "Decor max, Pet max, các mức điểm di cư và mức LC max đếm số người chơi. Các số còn lại là {agg}.",
+  xPlayers: "người", xReset: "Đặt lại", xFull: "Đầy đủ", xShort: "Rút gọn", xViewTip: "Đầy đủ: mọi chỉ số. Rút gọn: người chơi, Decor max, Pet max, điểm di cư, lực chiến cao nhất, công trạng",
+  xdDuels: "Decor max và các mức decor, Pet max, các mức điểm di cư và mức lực chiến cao nhất đếm số người chơi. Các số còn lại là {agg}.",
   xdShort: "Decor max và Pet max đếm số người chơi. Các số còn lại là {agg}.",
-  xAggSum: "tổng của cả phe", xBand: "LC max",
+  xAggSum: "tổng của cả phe", xBand: "Lực chiến cao nhất",
   xInfantry: "CT bộ binh", xCavalry: "CT kỵ binh", xArcher: "CT cung thủ", xMagic: "CT pháp sư",
   xdEach: "Số tổng của từng kingdom ở ngày mới nhất, chỉ tính người qua mức lực chiến đã chọn.",
   xMigrationSum: "Điểm di cư", xMigrationBand: "Điểm di cư", xEach: "Từng kingdom", xScan: "Ngày", xKingdom: "Kingdom",
@@ -26,7 +26,7 @@ Object.assign(KS.T.en, {
   navKingdom: "Kingdom", navCompare: "Matchup", openSource: "Open source on GitHub",
   xSide: "Side", xAdd: "+ Kingdom", xRemove: "Remove", xEmpty: "Add kingdoms to both sides to compare them.",
   xPlayers: "players", xReset: "Reset", xFull: "Full", xShort: "Short", xViewTip: "Full: every figure. Short: players, max decor, max pets, migration score, max power, merits",
-  xdDuels: "Max decor, Max pets, migration bands and max power bands count players. The other figures are the {agg}.",
+  xdDuels: "Max decor and the decor steps, Max pets, migration bands and max power bands count players. The other figures are the {agg}.",
   xdShort: "Max decor and Max pets count players. The other figures are the {agg}.",
   xAggSum: "total of the side", xBand: "Max power",
   xInfantry: "Infantry merits", xCavalry: "Cavalry merits", xArcher: "Archer merits", xMagic: "Magic merits",
@@ -430,7 +430,7 @@ function eachKingdom(fa, fb) {
   return wrap;
 }
 
-// the two sides as six cards, two abreast: each a small table, a line per side and a column per figure (its value and
+// the two sides as cards, two abreast: each a small table, a line per side and a column per figure (its value and
 // a bar under it, on the larger side's scale); the columns that do not fit the card's width go on in another block
 const SIDE_W = 56, COL_W = { compact: 128, full: 176 };
 // a side's unit focus, from its kingdoms' own figures (rollup.json), not from their players added up here: a side of
@@ -459,14 +459,18 @@ function duels(pa, pb, pair, pn) {
   const peak = [[cfg.minStep, POWER_BANDS[0][0], `${cfg.minStep / 1e6}–100M`], ...POWER_BANDS];
   // a breakdown of the card's own figure (its players by band): one line of small figures under it, named by the band
   const bands = (key, list, name) => list.map(([lo, hi, t]) => counted(key, lo, hi, t, `${name} ${t}`));
-  // under the players: how many have the max decor and the max pets, small (user 11/11: no card of their own)
-  const decorPets = [[KS.label(KS.BY_KEY.maxDecor), (ps) => ps.filter((p) => (p.maxDecor ?? 0) >= DECOR_MAX).length, int], owners("pets8Skills3Star")];
+  // under the players: how many have the max pets, small (user 11/11: no card of its own); the max decor too in the
+  // short view, which has no decor card
+  const decorPets = [[KS.label(KS.BY_KEY.maxDecor.full), (ps) => ps.filter((p) => (p.maxDecor ?? 0) >= DECOR_MAX).length, int], owners("pets8Skills3Star")];
+  // the players by estimated decoration buff, each once at the highest step, as the Kingdom page's card (the user, 23/12)
+  const decorSteps = KS.DECOR_STEPS.map((s) => { const t = s === 65 ? "65%" : `${s}%+`; return [t, (ps) => ps.filter((p) => KS.decorStep(p) === s).length, int, null, null, `Decor ${t}`]; });
   // [key, card name = its own figure's, value, text, the other figures, the breakdown line, how many figures lead]; a
   // card with a breakdown shows its leading figures larger: the rest is more about them
   const items = [
-    ["players", tr("xCount"), (ps) => ps.length, int, [], decorPets],
+    ["players", tr("xCount"), (ps) => ps.length, int, [], decorPets.slice(1)],
     ["migrationScore", ...main("migrationScore", tr("xMigrationSum")), [], bands("migrationScore", MIGRATION_BANDS, tr("xMigrationBand"))],
     ["power", ...main("powerMax"), [col("power")], bands("powerMax", peak, tr("xBand")), 2],
+    ["maxDecor", ...decorPets[0], [], decorSteps],
     ["merits", ...main("merits"), [col("meritsMax")],
       [col("meritInfantry", tr("xInfantry")), col("meritCavalry", tr("xCavalry")), col("meritArcher", tr("xArcher")), col("meritMagic", tr("xMagic"))], 2],
     ["kills", ...main("kills"), [col("deaths", null, "deaths"), col("heals", null, "heals")]],
@@ -517,7 +521,7 @@ function duels(pa, pb, pair, pn) {
   items.forEach(([key, label, get, text, subs, parts, lead = 1], i) => {
     const d = el("div", "x-duel"), top = el("div", "x-d-top"), body = el("div", "x-d-body");
     d.dataset.k = key;
-    top.append(iconOf(key, "x-d-i"), el("span", "x-d-l", label));
+    top.append(iconOf(key, "x-d-i"), el("span", "x-d-l", key === "maxDecor" ? KS.label(KS.BY_KEY.maxDecor) : label)); // the decor card: "Decor", its own figure "Max decor"
     const figs = [[label, get(pa), get(pb), text], ...figsOf(subs || [])], small = figsOf(parts || []);
     if (key === "merits" && !cfg.short) figs.push([KS.label(KS.BY_KEY.unitFocus), null, null, null, null, (side) => focusOf(pair[side])]); // after the best season
     let n = 0, m = 0;

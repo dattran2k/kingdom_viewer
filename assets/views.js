@@ -6,12 +6,12 @@
 const KS = window.KS, { state, tr, $, numFmt } = KS;
 
 Object.assign(KS.T.vi, {
-  kPlayers: "Người chơi", kAvg: "TB", kMigration: "Tổng di cư", kPetSome: "Pet max ≥ 1", kPetNone: "0 pet max",
+  kPlayers: "Người chơi", kAvg: "TB", kMigration: "Tổng di cư", kDecorTip: "15%+ … 65%: số người theo buff decor ước tính, mỗi người chỉ ở mức cao nhất",
   cMetric: "Chỉ số", cTop: "Hiện", cAll: "Tất cả", cOrder: "Thứ tự", cDesc: "Cao → thấp", cAsc: "Thấp → cao",
   cEmpty: "Không có số liệu cho chỉ số này.", cDelta: "Mức thay đổi",
 });
 Object.assign(KS.T.en, {
-  kPlayers: "Players", kAvg: "avg", kMigration: "Total migration", kPetSome: "Max pets ≥ 1", kPetNone: "0 max pets",
+  kPlayers: "Players", kAvg: "avg", kMigration: "Total migration", kDecorTip: "15%+ … 65%: players by estimated decoration buff, each once at the highest step",
   cMetric: "Metric", cTop: "Show", cAll: "All", cOrder: "Order", cDesc: "High → low", cAsc: "Low → high",
   cEmpty: "No data for this metric.", cDelta: "Change",
 });
@@ -29,6 +29,7 @@ function agg(list, get) {
 
 // ---- totals strip (above every view) ----
 KS.MIGRATION_BANDS = [[24, 28, "24–27"], [28, 31, "28–30"], [31, Infinity, "31+"]];
+Object.assign(KS, { DECOR_STEPS, decorStep }); // columns.js, for the pages that are modules of their own
 KS.DECOR_MAX = 5; // the last tier of the achievement: an account with this many counts as max decor
 const isMaxDecor = (p) => ((p.maxDecor ?? 0) >= KS.DECOR_MAX ? 1 : 0);
 // the small line of a card: plain strings stay quiet, { b: value } stands out
@@ -76,7 +77,7 @@ function drawGrowthKpis(box, list) {
     }
     const v = el("b", "k-v " + (b > a ? "up" : b < a ? "down" : ""), (b > a ? "+" : "") + short(b - a));
     v.title = full(b - a);
-    box.appendChild(kpiCard(k, k === "migrationScore" ? tr("kMigration") : KS.label(KS.BY_KEY[k]), v, kSub({ b: short(a) }, " → ", { b: short(b) })));
+    box.appendChild(kpiCard(k, k === "migrationScore" ? tr("kMigration") : KS.label(KS.BY_KEY[k].full ?? KS.BY_KEY[k]), v, kSub({ b: short(a) }, " → ", { b: short(b) })));
   }
 }
 
@@ -101,11 +102,14 @@ function migrationKpi(list) {
   return breakdownKpi("migrationScore", tr("kMigration"), agg(has, (p) => p.migrationScore).sum ?? 0,
     bands.map(([lo, hi, l]) => [l, countIf(has, (p) => p.migrationScore >= lo && p.migrationScore < hi)]));
 }
+const stepName = (s) => (s === 65 ? "65%" : `${s}%+`);
 function decorKpi(list) {
-  // the breakdown splits the card's own figure: of the max decor accounts, who also has a max pet
-  const has = list.filter((p) => isMaxDecor(p) && p.pets8Skills3Star != null);
-  return breakdownKpi("maxDecor", KS.label(KS.BY_KEY.maxDecor), countIf(list, isMaxDecor),
-    [[tr("kPetSome"), countIf(has, (p) => p.pets8Skills3Star >= 1)], [tr("kPetNone"), countIf(has, (p) => p.pets8Skills3Star === 0)]]);
+  const steps = new Map(DECOR_STEPS.map((s) => [s, 0])); // everyone listed, each once, by the decoration buff
+  for (const p of list) { const s = decorStep(p); if (s) steps.set(s, steps.get(s) + 1); }
+  const card = breakdownKpi("maxDecor", KS.label(KS.BY_KEY.maxDecor.full), countIf(list, isMaxDecor),
+    [...steps].map(([s, n]) => [stepName(s), n]));
+  card.lastChild.title = tr("kDecorTip");
+  return card;
 }
 
 // Until the players are in: the real cards, with sample figures hidden under a moving bar, so they have the real size
@@ -117,7 +121,7 @@ function holdKpis() {
   for (const k of KPIS) box.appendChild(kpiCard(k.key, k.label(), el("b", "k-v", "00,0B"), line(`${tr("kAvg")} 000M`)));
   box.append(
     breakdownKpi("migrationScore", tr("kMigration"), 0, [["<24", 114], ...KS.MIGRATION_BANDS.map(([, , l], i) => [l, 57 >> i])]),
-    breakdownKpi("maxDecor", KS.label(KS.BY_KEY.maxDecor), 0, [[tr("kPetSome"), 7], [tr("kPetNone"), 2]]));
+    breakdownKpi("maxDecor", KS.label(KS.BY_KEY.maxDecor.full), 0, DECOR_STEPS.map((s) => [stepName(s), 10])));
   for (const c of box.children) c.classList.add("sk-block");
 }
 

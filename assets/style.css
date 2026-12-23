@@ -18,20 +18,20 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0b0c10; --panel: #13141a; --panel2: #1b1c22; --fg: #f5f5f5; --fg2: #b5b7c8; --mut: #8d8f9d; --line: #1f2027; --edge: #26272f;
-    --acc: #4a8cf7; --acc-solid: #006ae6; --acc-bg: #172331; --hover: #1b1c22; --on-acc: #ffffff; --shadow: 0 8px 28px rgba(0,0,0,.6);
-    --up: #17b878; --down: #ec4a70; --b-end: #363843; --ta: var(--acc); --tb: var(--down);
-    --gold: #e0b84a; --gold-solid: #d8a920; --on-gold: #1a1400;
-    --seed-a: #d9a90a; --seed-b: #9d6bff; --seed-c: #4a8cf7; --seed-d: #17b878;
+    --acc: #6b9ae6; --acc-solid: #006ae6; --acc-bg: #172331; --hover: #1b1c22; --on-acc: #ffffff; --shadow: 0 8px 28px rgba(0,0,0,.6);
+    --up: #45aa82; --down: #d8657f; --b-end: #363843; --ta: var(--acc); --tb: var(--down);
+    --gold: #ccae62; --gold-solid: #b5943f; --on-gold: #1a1400;
+    --seed-a: #c2a146; --seed-b: #9a80d8; --seed-c: #6b9ae6; --seed-d: #45aa82;
     --tag-fg: #d9b24c; --tag-bg: #231f14; --tag-bd: #3d3419;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0b0c10; --panel: #13141a; --panel2: #1b1c22; --fg: #f5f5f5; --fg2: #b5b7c8; --mut: #8d8f9d; --line: #1f2027; --edge: #26272f;
-  --acc: #4a8cf7; --acc-solid: #006ae6; --acc-bg: #172331; --hover: #1b1c22; --on-acc: #ffffff; --shadow: 0 8px 28px rgba(0,0,0,.6);
-  --up: #17b878; --down: #ec4a70; --b-end: #363843; --ta: var(--acc); --tb: var(--down);
-  --gold: #e0b84a; --gold-solid: #d8a920; --on-gold: #1a1400;
-  --seed-a: #d9a90a; --seed-b: #9d6bff; --seed-c: #4a8cf7; --seed-d: #17b878;
+  --acc: #6b9ae6; --acc-solid: #006ae6; --acc-bg: #172331; --hover: #1b1c22; --on-acc: #ffffff; --shadow: 0 8px 28px rgba(0,0,0,.6);
+  --up: #45aa82; --down: #d8657f; --b-end: #363843; --ta: var(--acc); --tb: var(--down);
+  --gold: #ccae62; --gold-solid: #b5943f; --on-gold: #1a1400;
+  --seed-a: #c2a146; --seed-b: #9a80d8; --seed-c: #6b9ae6; --seed-d: #45aa82;
   --tag-fg: #d9b24c; --tag-bg: #231f14; --tag-bd: #3d3419;
   color-scheme: dark;
 }
@@ -133,10 +133,10 @@ body[data-compare="1"] .klist li.cur { background: var(--acc-bg); }
 [data-k="heals"], .b-heals, .b-victories { --t: var(--up); }
 .g-power, [data-k="power"], .b-power, .b-powerMax { --t: var(--gold-solid); }
 /* the unit types keep their own colours: infantry, cavalry, archers, magic, other */
-.b-meritInfantry { --t: #e42855; }
-.b-meritCavalry { --t: #c59a00; }
-.b-meritArcher { --t: #00a261; }
-.b-meritMagic { --t: #9b5cf6; }
+.b-meritInfantry { --t: #c5536d; }
+.b-meritCavalry { --t: #b0923f; }
+.b-meritArcher { --t: #3f9a75; }
+.b-meritMagic { --t: #9179cc; }
 .b-meritOther { --t: #808290; }
 .b-trades { --t: var(--acc); }
 .k-top { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 10px; min-width: 0; }
@@ -156,9 +156,10 @@ body[data-compare="1"] .klist li.cur { background: var(--acc-bg); }
 
 /* a figure with a thin bar under it: the track is a dim tint of the metric's colour, the fill its full colour */
 .pg { --px: 10px; position: relative; color: var(--fg); font-weight: 600; }
+.pg.dmax, .dmax { color: color-mix(in srgb, var(--acc) 72%, var(--fg2)); font-weight: 700; } /* max decor: 65%, or how many have it */
 .pg::before, .pg::after { content: ""; position: absolute; left: var(--px); bottom: 6px; height: 3px; border-radius: var(--r-sm); }
 .pg::before { right: var(--px); background: color-mix(in srgb, var(--t, var(--acc)) 18%, transparent); }
-.pg::after { width: calc((100% - 2 * var(--px)) * var(--p, 0)); background: var(--t, var(--acc)); }
+.pg::after { width: calc((100% - 2 * var(--px)) * var(--p, 0)); background: color-mix(in srgb, var(--t, var(--acc)) 82%, var(--panel)); } /* quieter than the figures (the user, 23/12) */
 /* a column's colour: its group's, or its own */
 /* Trades: a tinted box */
 .tr-b { display: inline-block; min-width: 40px; padding: 4px 6px; border: 1px solid color-mix(in srgb, var(--up) 22%, transparent); border-radius: var(--r-sm); background: color-mix(in srgb, var(--up) 10%, var(--panel)); color: var(--up); font-size: 12px; font-weight: 600; line-height: 16px; text-align: center; vertical-align: middle; }
@@ -824,7 +825,7 @@ body[data-compare="1"] #kingdomTop .k-row.has-art { justify-content: flex-start;
 a.k-sub-gen { text-decoration: none; cursor: pointer; transition: background var(--m-in) var(--m-ease); }
 a.k-sub-gen:hover { background: color-mix(in srgb, var(--c) 18%, rgb(8 10 14 / .55)); }
 a.k-sub-gen:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
-.k-row.has-art .k-sub-gen { --gold: #e0b84a; --acc: #4a8cf7; --up: #17b878; --down: #ec4a70; } /* over the picture: the dark theme's steps */
+.k-row.has-art .k-sub-gen { --gold: #ccae62; --acc: #6b9ae6; --up: #45aa82; --down: #d8657f; } /* over the picture: the dark theme's steps */
 .k-sub .al-tag { padding: 0 10px; border: 1px solid color-mix(in srgb, var(--tag-fg) 45%, transparent); border-radius: var(--r-sm); color: #f1c95a; }
 .k-block { padding: 14px 16px 0; }
 .k-block[hidden] { display: none; }
@@ -1112,7 +1113,7 @@ body[data-compare="1"] .k-row .kbtn { height: 52px; }
 .kv-war-name small { color: var(--mut); font-size: 12px; }
 .kv-badge { padding: 0 6px; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 16px; white-space: nowrap; }
 .kv-badge.live { background: color-mix(in srgb, #ff5c78 18%, transparent); color: #ff5c78; }
-.kv-badge.trade { background: color-mix(in srgb, #d8a920 18%, transparent); color: #f3cf62; }
+.kv-badge.trade { background: color-mix(in srgb, #b5943f 18%, transparent); color: #f3cf62; }
 .kv-war-kds, .kv-war-as { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; }
 .dv-wrap .tbl td:has(.kv-war-kds), .dv-wrap .tbl td:has(.kv-war-as) { white-space: normal; }
 .kv-war-unk { opacity: .55; }
@@ -1377,7 +1378,7 @@ body:not([data-compare="1"]) .k-row .kbtn:hover::after, body:not([data-compare="
 
 /* The KvK list's search: what matches is framed gold, a kingdom with a star before its number */
 .kd.hit { display: inline-flex; align-items: center; gap: 3px; border-color: var(--gold-solid); background: var(--tag-bg); color: var(--tag-fg); }
-.kv-sec.has-art .kv-card .kd.hit { border-color: #d8a920; background: rgb(216 169 32 / .16); color: #f3cf62; }
+.kv-sec.has-art .kv-card .kd.hit { border-color: #b5943f; background: rgb(216 169 32 / .16); color: #f3cf62; }
 .kd.hit svg { width: 10px; height: 10px; flex: none; fill: currentColor; }
 .kv-jump button.hit { border-color: var(--gold-solid); color: var(--tag-fg); }
 .kv-sec.has-art .kv-jump button.hit { border-color: var(--gold-solid); color: #f3cf62; }
@@ -1588,13 +1589,13 @@ a.k-status[href]:focus-visible { outline: 2px solid currentColor; outline-offset
 .kv-ph { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--ph) 45%, #16181d); }
 .kv-ph + .kv-ph { border-left: 2px solid #14171d; }
 .kv-ph i { position: absolute; inset: 0 auto 0 0; background: var(--ph); }
-.p0 { --ph: #4f8cff; } .p1 { --ph: #ff5c78; } .p2 { --ph: #d8a920; } /* on the dark timeline: the accent, red, gold */
+.p0 { --ph: #4f8cff; } .p1 { --ph: #ff5c78; } .p2 { --ph: #b5943f; } /* on the dark timeline: the accent, red, gold */
 .kv-now { position: absolute; top: -4px; width: 2px; height: 16px; margin-left: -1px; border-radius: 1px; background: var(--fg); text-decoration: none; pointer-events: none; }
 .kv-mk { position: absolute; top: 50%; display: grid; place-items: center; width: 22px; height: 22px; margin: -11px 0 0 -11px; padding: 0; border: 0; background: none; color: var(--mk); cursor: pointer; z-index: 1; }
 .kv-mk svg { width: 11px; height: 11px; fill: currentColor; transition: transform var(--m-in) var(--m-ease); }
 .kv-mk:hover svg, .kv-mk:focus-visible svg { transform: scale(1.35); }
 .kv-mk:focus-visible { outline: 2px solid var(--fg); outline-offset: -3px; border-radius: 50%; }
-.kv-mk.boss { --mk: #d8a920; } .kv-mk.pass { --mk: #4f8cff; } .kv-mk.quest { --mk: #c9ced8; }
+.kv-mk.boss { --mk: #b5943f; } .kv-mk.pass { --mk: #4f8cff; } .kv-mk.quest { --mk: #c9ced8; }
 .kv-mk.quest svg { width: 8px; height: 8px; }
 .kv-mk.past svg { fill: color-mix(in srgb, var(--mk) 55%, #1c2029); } /* gone by: a darker solid colour, no alpha */
 .kv-mk.now svg { transform: scale(1.3); }
@@ -1687,7 +1688,7 @@ a.k-status[href]:focus-visible { outline: 2px solid currentColor; outline-offset
 .kv-sched.cal .kv-tiles:empty { display: none; }
 .kv-tile { --mk: var(--fg2); display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 8px 4px 7px; border: 1px solid rgb(255 255 255 / .1); border-bottom: 2px solid color-mix(in srgb, var(--mk) 70%, transparent); border-radius: var(--r-md, 8px); background: rgb(255 255 255 / .05); color: var(--fg); font: inherit; line-height: 1.15; cursor: pointer; transition: background var(--m-in) var(--m-ease); }
 .kv-tile:hover { background: rgb(255 255 255 / .1); }
-.kv-tile.boss { --mk: #d8a920; } .kv-tile.pass { --mk: #4f8cff; } .kv-tile.statue { --mk: #3fc7b5; } .kv-tile.statue.l2 { --mk: #b58cff; }
+.kv-tile.boss { --mk: #b5943f; } .kv-tile.pass { --mk: #4f8cff; } .kv-tile.statue { --mk: #3fc7b5; } .kv-tile.statue.l2 { --mk: #b58cff; }
 .kv-tile.phase { cursor: default; background: transparent; border-style: dashed; border-bottom-width: 1px; justify-content: flex-end; border-color: color-mix(in srgb, var(--ph, var(--mut)) 55%, transparent); }
 .kv-tpic { position: relative; display: grid; place-items: center; width: 60px; height: 60px; margin-bottom: 2px; }
 .kv-tpic img { width: 60px; height: 60px; object-fit: contain; }
@@ -1815,7 +1816,7 @@ a.k-status[href]:focus-visible { outline: 2px solid currentColor; outline-offset
 .k-seed[data-s="1"] { --s: var(--seed-a); } .k-seed[data-s="2"] { --s: var(--seed-b); } .k-seed[data-s="3"] { --s: var(--seed-c); } .k-seed[data-s="4"] { --s: var(--seed-d); }
 .k-row.has-art .k-seed { background: rgb(8 10 14 / .6); }
 /* over a picture: the dark theme's seed colours */
-.k-row.has-art .k-seed, .k-pair-s .seed { --seed-a: #d9a90a; --seed-b: #9d6bff; --seed-c: #4a8cf7; --seed-d: #17b878; --mut: #b5b7c8; }
+.k-row.has-art .k-seed, .k-pair-s .seed { --seed-a: #c2a146; --seed-b: #9a80d8; --seed-c: #6b9ae6; --seed-d: #45aa82; --mut: #b5b7c8; }
 
 /* ---- the Kingdom page's block of a kingdom being paired (kinfo.js pairing): the game's Season screen steps ---- */
 .k-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 0; padding: 16px 0 0; list-style: none; }

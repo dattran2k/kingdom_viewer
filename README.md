@@ -92,6 +92,7 @@ number a lair milestone's `boss` names; the bar shows that avatar with the day t
 | `migrationScore` | realm migration score |
 | `cityTheme`, `legendaryArtifacts`, `pets8Skills3Star`, `maxDecor`, `exchangeCoinsSpent`, `gemsSpent`, `awakenedHeroes`, `artifactSkillsLv5` | achievements ² |
 | `redArtifact` | 1 / 0: the last tier of the Universal Key achievement (2,000 artifact draws) is done |
+| `decorLevel` | level of the best Legendary decoration, 0–9 (scans from 23/12/2026 on) |
 | `missing` | parts that could not be read |
 
 ¹ Players in an alliance only. ² Read from achievement tiers, so a value stops at the last tier. Fields listed

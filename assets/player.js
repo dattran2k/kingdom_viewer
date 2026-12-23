@@ -293,10 +293,11 @@ function overview(now, was, since, id) {
     for (const [c, v] of rows) {
       const dt = el("dt", "", KS.label(c)), dd = el("dd"); // the short name; the full one on hover
       if (c.tip) dt.title = KS.label(c.tip);
-      const t = el("b", "", KS.fmt(c, v) + (now.p.atLeast?.includes(c.key) ? "+" : ""));
-      if (typeof v === "number" && c.type !== "pct") t.title = fullN(v);
+      const t = el("b", "", KS.fmt(c, v) + (KS.pastTop(c, now.p) ? "+" : ""));
+      if (c.type === "decor" && v === 65) t.classList.add("dmax");
+      if (typeof v === "number" && c.type !== "pct" && c.type !== "decor") t.title = fullN(v);
       dd.appendChild(t);
-      if (KS.NUMERIC.has(c.type) && c.type !== "pct" && c.type !== "grade") { const x = delta(c.key, now.p, was); if (x && !x.classList.contains("zero")) dd.appendChild(x); } // only what moved
+      if (KS.NUMERIC.has(c.type) && !["pct", "grade", "decor"].includes(c.type)) { const x = delta(c.key, now.p, was); if (x && !x.classList.contains("zero")) dd.appendChild(x); } // only what moved
       dl.append(dt, dd);
     }
     sec.appendChild(dl);

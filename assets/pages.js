@@ -5,7 +5,7 @@
 "use strict";
 const KS = window.KS, { state, tr, $, numFmt, fitPop } = KS;
 
-Object.assign(KS.T.vi, { rNoGen: "TBD", rSeed: "Seed", rOtherGen: "Khác", rStatRanked: "KvK được xếp hạng", rStatS1: "Map Mùa 1", rKvkS1: "Map Mùa 1 ({n}) không xếp hạng.", rStatMoves: "Lượt di cư", rStatMovers: "Người đã di cư", rStatScans: "Đợt quét", rStatSpan: "Từ – đến", mHeadTop: "Giữa các đợt quét", rStatNow: "KvK đang diễn ra", rStatHist: "Trong lịch sử", rStatInKvk: "Kingdom trong KvK", kHeadTop: "Mọi mùa giải", rAllKds: "Mọi kingdom", rAllKvks: "Mọi trận KvK", rStatPlayers: "Người chơi", rStatKvks: "KvK", rStatTopP: "LC max cao nhất", rStatTopK: "Tổng LC max cao nhất", rHintP: "Mọi người chơi có lực chiến hiện tại trên 15M, ở mọi kingdom. Bấm một dòng để mở kingdom của người đó.", rSos: "Xếp hạng SoS", rNonSos: "Xếp hạng Non SoS", rNonSosTop: "Mùa Giải 1–3", rStatKds: "Kingdom", rStatHi: "LC max cao nhất", rStatLo: "LC max thấp nhất", rStatUpd: "Cập nhật", 
+Object.assign(KS.T.vi, { rNoGen: "TBD", rSeed: "Seed", rOtherGen: "Khác", rStatRanked: "KvK được xếp hạng", rStatS1: "Map Mùa 1", rKvkS1: "Map Mùa 1 ({n}) không xếp hạng.", rStatMoves: "Lượt di cư", rStatMovers: "Người đã di cư", rStatScans: "Đợt quét", rStatSpan: "Từ – đến", mHeadTop: "Giữa các đợt quét", rStatNow: "KvK đang diễn ra", rStatHist: "Trong lịch sử", rStatInKvk: "Kingdom trong KvK", kHeadTop: "Mọi mùa giải", rAllKds: "Mọi kingdom", rAllKvks: "Mọi trận KvK", rStatPlayers: "Người chơi", rStatKvks: "KvK", rStatTopP: "Lực chiến cao nhất", rStatTopK: "Tổng lực chiến cao nhất", rHintP: "Mọi người chơi có lực chiến hiện tại trên 15M, ở mọi kingdom. Bấm một dòng để mở kingdom của người đó.", rSos: "Xếp hạng SoS", rNonSos: "Xếp hạng Non SoS", rNonSosTop: "Mùa Giải 1–3", rStatKds: "Kingdom", rStatHi: "Tổng lực chiến cao nhất", rStatLo: "Tổng lực chiến thấp nhất", rStatUpd: "Cập nhật", 
   descKingdom: "Người chơi của từng kingdom theo ngày. Bật So sánh để xem mỗi người tăng giảm bao nhiêu giữa 2 ngày.",
   descCompare: "Đối chiếu hai phe, mỗi phe gồm một hoặc nhiều kingdom, ở ngày mới nhất. + Kingdom: chọn từ mọi kingdom, hoặc các kingdom đang ghép cặp theo Seed.",
   descRank: "Xếp hạng các kingdom ở ngày mới nhất, tính người có lực chiến hiện tại trên 15M.",
@@ -15,7 +15,7 @@ Object.assign(KS.T.vi, { rNoGen: "TBD", rSeed: "Seed", rOtherGen: "Khác", rStat
   rKingdoms: "kingdom", 
   rSearch: "#kingdom, tag…", rSearchK: "SoS8-10045, #kingdom…", rHint: "Tính theo người có lực chiến hiện tại trên 15M, trong top lực chiến mỗi kingdom. Bấm một dòng để mở.",
   cKingdom: "Kingdom", cGen: "Gen", cTopAlliance: "Liên Minh", cPlayers: "Người chơi",
-  cPower: "Lực chiến", cPowerMax: "LC max", cMerits: "Công trạng", cMeritsMax: "CT mùa đỉnh", cKills: "Tiêu diệt", cDeaths: "Tử trận", cHeals: "Chữa trị", cHelps: "Giúp đỡ", cGathered: "Thu thập",
+  cPower: "Lực chiến", cPowerMax: "Lực chiến cao nhất", cMerits: "Công trạng", cMeritsMax: "CT mùa đỉnh", cKills: "Tiêu diệt", cDeaths: "Tử trận", cHeals: "Chữa trị", cHelps: "Giúp đỡ", cGathered: "Thu thập",
   cMigration: "Điểm di cư", cDecor: "Decor max", cInf: "CT bộ", cCav: "CT kỵ", cArc: "CT cung", cMag: "CT phép",
   gFrom: "Từ", gTo: "Đến", gName: "Người chơi",
   mStart: "Từ ngày", mEnd: "Đến ngày", mLords: "Người chơi", mServers: "Kingdom", mKingdom: "Kingdom", mLord: "ID / tên", mMin: "Lực chiến > (M)",
@@ -309,12 +309,10 @@ function focusCell(r) {
 }
 const focusCol = () => ({ key: "unitFocus", label: KS.label(KS.BY_KEY.unitFocus), w: 124, tip: () => KS.label(KS.BY_KEY.unitFocus.tip),
   get: (r) => { const s = unitSplit(r); return s ? s.top.share : -1; }, node: focusCell });
-// puts the column before the merits by unit type, else before Trades, else last; none when no row has merits by unit
+// puts the column last (the user, 23/12); none when no row has merits by unit
 function addFocus(cols, rows) {
   if (!rows.some((r) => unitSplit(r))) return cols;
-  let i = cols.findIndex((c) => c.key === "meritInfantry");
-  if (i < 0) i = cols.findIndex((c) => c.key === "trades");
-  cols.splice(i < 0 ? cols.length : i, 0, focusCol());
+  cols.push(focusCol());
   return cols;
 }
 
@@ -414,7 +412,7 @@ function frame() {
 
 // ---- ranking: the kingdoms of one scan, optionally against an older one ----
 // in the order of the server ranking's columns: the migration score with its bands, max power (no power now: max power
-// says more of a kingdom), players, max decor, then unit focus and the fights; helps and gathered last. Hidden until
+// says more of a kingdom), players, max decor, then the fights, helps and gathered; unit focus last. Hidden until
 // asked for (RANK_HIDDEN): the migration score's bands, the merits by troop type, Trades, helps and gathered
 const RANK_METRICS = [
   ["migrationScore", "cMigration"], ["migration24", "24–27"], ["migration28", "28–30"], ["migration31", "31+"], ["powerMax", "cPowerMax"],
@@ -539,14 +537,15 @@ async function drawMembers(out, me) {
     { key: "name", label: tr("cName"), left: true, w: state.narrow ? 120 : 170, get: (r) => r.name, node: (r) => whoCell(r.name, r.id, r.kingdom) },
     { key: "kingdom", label: tr("cKingdom"), nopin: true, w: 100, get: (r) => r.kingdom, node: (r) => kdSeedCell(r.kingdom, r._i <= 8) },
     // as the kingdom rankings: no alliance, no power; the migration score, max power, the account's
-    // max decor / max pets / legendary city themes (named as on the Kingdom table), then unit focus before the merits
+    // max decor / max pets / legendary city themes (named as on the Kingdom table), then the merits; unit focus last
     metric("migrationScore", "cMigration"), metric("powerMax", "cPowerMax"),
-    ...["maxDecor", "pets8Skills3Star", "cityTheme"].map((k) => ({ ...metric(k, ""), label: KS.label(KS.BY_KEY[k]), tip: (r) => KS.label(KS.BY_KEY[k].tip) })),
-    ...(found.some((r) => unitSplit(r)) ? [focusCol()] : []),
+    { ...metric("maxDecor", ""), label: KS.label(KS.BY_KEY.maxDecor), get: (r) => KS.value(KS.BY_KEY.maxDecor, r), max: 65, cls: (r) => (KS.value(KS.BY_KEY.maxDecor, r) === 65 ? "dmax" : ""), text: (r) => KS.fmt(KS.BY_KEY.maxDecor, KS.value(KS.BY_KEY.maxDecor, r)) || "–", tip: () => KS.label(KS.BY_KEY.maxDecor.tip) },
+    ...["pets8Skills3Star", "cityTheme"].map((k) => ({ ...metric(k, ""), label: KS.label(KS.BY_KEY[k]), tip: (r) => KS.label(KS.BY_KEY[k].tip) })),
     metric("meritsMax", "cMeritsMax"), metric("kills", "cKills"), metric("deaths", "cDeaths"), metric("heals", "cHeals"),
     metric("meritInfantry", "cInf"), metric("meritCavalry", "cCav"), metric("meritArcher", "cArc"), metric("meritMagic", "cMag"), metric("helps", "cHelps"),
     tradesCol(),
   ];
+  addFocus(cols, found);
   const col = cols.find((c) => c.key === rank.sort.key) || cols.find((c) => c.key === RANK_DEFAULT.member);
   const how = col.key + "|" + rank.sort.dir;
   if (!m.sorted.has(how)) m.sorted.set(how, sortRows(found, col.get, rank.sort.dir));
@@ -760,12 +759,12 @@ async function drawRank(out) {
     } },
     ...RANK_METRICS.slice(0, 5).map(metricCol), // the migration score and its bands, max power
     { key: "players", label: tr("cPlayers"), get: (r) => r.players, text: (r) => numFmt().format(r.players) },
-    metricCol(RANK_METRICS[5]), // max decor
-    ...(rows.some((r) => unitSplit(r)) ? [focusCol()] : []), // the kingdom's merits by unit type (rollup.json), before the merits
+    { ...metricCol(RANK_METRICS[5]), cls: (r) => (r.decorMax > 0 ? "dmax" : "") }, // max decor
     ...RANK_METRICS.slice(6).map(metricCol),
     tradesCol(),
     ...RANK_LAST.map(metricCol),
   ];
+  addFocus(cols, rows); // the kingdom's merits by unit type (rollup.json)
   const col = cols.find((c) => c.key === rank.sort.key) || cols.find((c) => c.key === RANK_DEFAULT[rank.mode]);
   rows = sortRows(rows, col.get, rank.sort.dir);
   rows.forEach((r, i) => { r._i = i + 1; r._cls = r.kingdom === rank.at ? "rk-focus" : ""; });

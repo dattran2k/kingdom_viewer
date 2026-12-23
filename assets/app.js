@@ -68,7 +68,7 @@ function loadShown() {
   state.shown = new Set(store.get(colsStore(), defaultCols()).filter((k) => BY_KEY[k]));
   COLUMNS.filter((c) => c.fixed).forEach((c) => state.shown.add(c.key));
 }
-const NUMERIC = new Set(["int", "num", "pct", "date", "grade", "yesno", "kingdom", "split"]);
+const NUMERIC = new Set(["int", "num", "pct", "date", "grade", "yesno", "kingdom", "split", "decor"]);
 const COMPARED = new Set(["int", "num", "pct"]); // shown as before / change / after while comparing
 const MAX_COMPARED = 32; // a KvK map has up to 24 kingdoms
 const value = (c, p) => (c.get ? c.get(p) : p[c.key]);
@@ -122,6 +122,7 @@ function fmt(c, v) {
     case "int": return numFmt().format(v);
     case "num": return state.compact ? compact(v) : numFmt().format(v);
     case "kingdom": return "#" + v;
+    case "decor": return decorText(v, numFmt(1));
     case "pct": return numFmt(c.dec ?? 2).format(v) + "%";
     case "grade": return "R" + v;
     case "split": return numFmt(0).format(v) + "% " + (state.lang === "vi" ? "Cung" : "Magic"); // its widest text: the cell draws its own
@@ -133,6 +134,9 @@ function fmt(c, v) {
   }
   return String(v);
 }
+
+// a "+" after the number: the player is past the last tier the achievement counts
+const pastTop = (c, p) => c.type !== "decor" && !!p.atLeast?.includes(c.key);
 
 // ---- data ----
 // Each file is fetched once per visit and kept as text: a second ask (Normal <-> Compare, back to a kingdom, another page)
@@ -172,6 +176,7 @@ function unpackScan(d) {
     return o;
   });
   delete d.cols;
+  markDecor(d.players);
   return d;
 }
 // what the next click most likely needs, fetched while the page is idle: the day before (Compare) and the rankings
@@ -725,7 +730,7 @@ const NO_AVG = new Set(["rank", "allianceRank"]); // numbers that are labels, no
 function averages() {
   state.avg = {};
   for (const c of COLUMNS) {
-    if (!["num", "pct", "int"].includes(c.type) || NO_AVG.has(c.key)) continue;
+    if (!["num", "pct", "int", "decor"].includes(c.type) || NO_AVG.has(c.key)) continue;
     let s = 0, n = 0;
     for (const p of state.view) { const v = value(c, p); if (typeof v === "number" && !Number.isNaN(v)) { s += v; n++; } }
     if (n) state.avg[c.key] = s / n;
@@ -814,7 +819,7 @@ function fitWidths() {
         for (const p of state.data.players) {
           // while comparing the change sits in the cell too, with its sign
           // an alliance cell: its longest tag + the chip's padding (two tags stack, they don't add up)
-          const s = c.key === "alliance" ? tagsOf(p).reduce((a, t) => (String(t).length > a.length ? String(t) : a), "") + (state.narrow ? "M" : "MM") : (state.data._vs && COMPARED.has(c.type) && !kvkPlain(c) ? "+" + fmt(c, state.deltaOnly && typeof deltaOf(c, p) === "number" ? Math.abs(deltaOf(c, p)) : value(c, p)) : fmt(c, value(c, p))) + (p.atLeast && p.atLeast.includes(c.key) ? "+" : "");
+          const s = c.key === "alliance" ? tagsOf(p).reduce((a, t) => (String(t).length > a.length ? String(t) : a), "") + (state.narrow ? "M" : "MM") : (state.data._vs && COMPARED.has(c.type) && !kvkPlain(c) ? "+" + fmt(c, state.deltaOnly && typeof deltaOf(c, p) === "number" ? Math.abs(deltaOf(c, p)) : value(c, p)) : fmt(c, value(c, p))) + (pastTop(c, p) ? "+" : "");
           if (s.length > longest.length) longest = s;
         }
         w = Math.max(w, cellWidth(longest, family) * (c.key === "meritRatio" ? 15 / 13 : 1)); // CT / LC is drawn in 15px
@@ -981,7 +986,7 @@ const wasTag = (p) => (p._was && !p._left && p._was.alliance && p._was.alliance 
 // every amount has a bar under the number (colour: .b-<key> or .g-<group> in the stylesheet); its length = value / the list's largest.
 // While comparing and sorted by the change, a figure with a change has the bar of its change, rise or fall alike (|change| / the list's
 // largest; the badge says which); sorted by the value, the bar of the value now
-const hasBar = (c) => ((c.type === "num" || c.type === "int") && !NO_AVG.has(c.key)) || c.key === "meritRatio";
+const hasBar = (c) => (["num", "int", "decor"].includes(c.type) && !NO_AVG.has(c.key)) || c.key === "meritRatio";
 // a column has growth bars only when some of its rows have a change (an older scan without the metric: value bars)
 const byGrowth = (c) => !!state.data?._vs && state.sortDelta && COMPARED.has(c.type) && growthCol(c);
 let growthOf = null, growths = {};
@@ -1032,7 +1037,8 @@ function cellsOf(p) {
     let cls = c._cls;
     const a = state.heat ? state.avg[c.key] : undefined; // above / below the column average
     if (a !== undefined && typeof v === "number" && v !== a) cls += v > a ? " hi" : " lo";
-    out[i] = withBar(c, p, { text: s, cls, title, plus: !!(p.atLeast && p.atLeast.includes(c.key)), badge: !!c.badge, sub: c.key === "name" ? String(p.id ?? "") : "" });
+    if (c.type === "decor" && v === 65) cls += " dmax"; // all 5 at level 9
+    out[i] = withBar(c, p, { text: s, cls, title, plus: pastTop(c, p), badge: !!c.badge, sub: c.key === "name" ? String(p.id ?? "") : "" });
   }
   p._ck = cellKey;
   return (p._cells = out);
@@ -1572,7 +1578,7 @@ const KS = (window.KS = {
   state, T, tr, label, $, store, fmt, compact, numFmt, getJSON, BY_KEY, NUMERIC, value, idle, POWER_STEPS, DEFAULT_POWER, filterPower, minOf, powerLabel,
   openPicker, toggleKingdom, fitPop,
   repick: () => { pickRows(); refresh(); },
-  refresh, setHash, kingdomMatches, listKeys, checkVersion, deltaOf, keepScroll, allianceChip, rankColour, dayDrop,
+  refresh, setHash, kingdomMatches, listKeys, checkVersion, deltaOf, pastTop, keepScroll, allianceChip, rankColour, dayDrop,
 });
 // views.js (a deferred script after this one) is in by then
 // Column widths are measured in the page font, so Inter comes before the first measure. On a slow network the page
