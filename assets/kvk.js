@@ -105,6 +105,7 @@ function setArt(node, season) {
 }
 
 // ---- the top of a KvK: its name, how far along it is, what opened when ----
+const MAP_ICON = `<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1.8 4.2 6.6 2l4.8 2.2L16.2 2v11.8L11.4 16l-4.8-2.2L1.8 16zM6.6 2v11.8M11.4 4.2V16"/></svg>`;
 function hero(b) {
   const box = el("div", "kv-panel kv-hero");
   setArt(box, b.season);
@@ -112,7 +113,7 @@ function hero(b) {
   name.append(el("h2", "", b.name), el("span", "mut", [seasonTitle(b.season), groupLabel(b.group), dates(b)].filter(Boolean).join(" · ")));
   const tag = battleTag(b);
   if (tag) { const top = el("div", "kv-hero-t"); top.append(name, tag); box.appendChild(top); } else box.appendChild(name);
-  if (KS.compare.hasMap(b.id)) { const x = mapButton(b, tr("kMapBtn")); x.classList.add("kv-map"); box.prepend(x); } // the picture's top left corner
+  if (KS.compare.hasMap(b.id)) { const x = mapButton(b, tr("kMapBtn")); x.classList.add("primary", "kv-map"); x.insertAdjacentHTML("afterbegin", MAP_ICON); box.prepend(x); } // the picture's top left corner
   return box;
 }
 // how far along a KvK is, on the Kingdom page: its lines, none if its end is not known. A KvK whose progress was read from

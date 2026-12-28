@@ -363,6 +363,8 @@ function mapView(b, picked, again) {
   img.src = m.img + "?v=1"; img.width = m.w; img.height = m.h; img.alt = tr("xkMapAlt").replace("{n}", b.name);
   const [l, r] = m.edges.map((v) => Math.max(0, v - 0.01)); // the picture without its empty edges is as wide as its column
   view.style.setProperty("--k", 1 - l - r); view.style.setProperty("--l", l / (l + r - 1)); view.style.setProperty("--r", r / (l + r - 1));
+  // the longer column's height in em of its cards (style.css .x-cc): 9.4 a card with its gap, 1.75 a kingdom
+  view.style.setProperty("--u", Math.max(...m.teams.map((t) => 9.4 * t.length + 1.75 * b.kingdoms.filter((k) => t.includes(k.camp)).length)));
   const lines = mid.appendChild(document.createElementNS(SVG, "svg")), joined = [];
   lines.setAttribute("class", "x-mv-l"); lines.setAttribute("aria-hidden", "true");
   const cols = m.teams.map((camps, i) => {

@@ -500,9 +500,10 @@ body.x-drag-on .x-side .x-tag:hover { color: var(--t); border-color: color-mix(i
 .x-ms-b span { height: 5px; background: color-mix(in srgb, var(--t) 14%, transparent); overflow: hidden; }
 .x-ms-b .a { display: flex; justify-content: flex-end; border-radius: var(--r-sm) 0 0 var(--r-sm); } .x-ms-b .b { border-radius: 0 var(--r-sm) var(--r-sm) 0; }
 .x-ms-b i { display: block; height: 100%; background: var(--t); }
-/* each side's cards beside the map, which takes the width left, up to a screen's height */
-.x-mv { display: grid; grid-template-columns: minmax(290px, 1fr) minmax(0, calc((100vh - var(--mh, 110px)) * 1.65 * var(--k))) minmax(290px, 1fr); align-items: center; }
-.x-mv-c { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+/* each side's cards beside the map, all of it in one screen under the page's head (--mh: what is over and under it): the
+   map is as tall as the rest, and the cards' text as large as lets the longer column in (--u: its height in em, compare.js) */
+.x-mv { --h: calc(100vh - var(--mh, 240px)); display: grid; grid-template-columns: minmax(23em, 1fr) minmax(0, calc(var(--h) * 1.65 * var(--k))) minmax(23em, 1fr); align-items: center; font-size: clamp(11px, var(--h) / var(--u), 16px); }
+.x-mv-c { position: relative; z-index: 1; display: flex; flex-direction: column; gap: .8em; min-width: 0; }
 .x-mv-m { position: relative; margin-inline: calc(var(--l) * 100%) calc(var(--r) * 100%); } /* the picture's empty edges go under the cards */
 .x-mv-m img { display: block; width: 100%; height: auto; }
 .x-mv-l { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(0 0 1.5px rgb(0 0 0 / .9)); }
@@ -515,45 +516,38 @@ body.x-drag-on .x-side .x-tag:hover { color: var(--t); border-color: color-mix(i
 .x-mv-k > * { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 3px 9px; border: 1px solid rgb(255 255 255 / .3); border-radius: var(--r-md); background: rgb(10 12 18 / .84); font-size: 17px; font-weight: 700; line-height: 1.25; color: #fff; text-decoration: none; }
 .x-mv-k > a:hover, .x-mv-k > .me { border-color: #fff; }
 .x-mv-k .seed { width: 18px; height: 18px; margin: 0; font-size: 11px; }
-.x-cc { min-width: 0; padding: 8px; border: 1px solid var(--edge); border-top: 3px solid var(--t); border-radius: var(--r-lg); background: var(--panel2); font-variant-numeric: tabular-nums; }
+.x-cc { min-width: 0; padding: .6em .8em; border: 1px solid var(--edge); border-top: 3px solid var(--t); border-radius: var(--r-lg); background: var(--panel2); font-variant-numeric: tabular-nums; }
 .x-cc.hot { border-color: var(--t); }
-.x-cc header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 13px; }
-.x-cc header small { font-size: 12px; color: var(--mut); }
-.x-cc-t { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-.x-cc-t > div { padding: 5px 7px; border-radius: var(--r-sm); background: var(--hover); background: color-mix(in srgb, var(--fg) 6%, transparent); }
-.x-cc-t small { display: block; font-size: 11px; line-height: 1.35; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.x-cc-t b { display: block; font-size: 15px; line-height: 1.25; }
+.x-cc header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .4em; font-size: 1.05em; line-height: 1.4; }
+.x-cc header small { font-size: .85em; color: var(--mut); }
+.x-cc-t { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35em; }
+.x-cc-t > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding: .35em .5em; border-radius: var(--r-sm); background: var(--hover); background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.x-cc-t small { font-size: .78em; line-height: 1.35; color: var(--mut); white-space: nowrap; }
+.x-cc-t small:first-child { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; }
+.x-cc-t b { font-size: 1.15em; line-height: 1.3; }
 .x-cc-t small.top { color: var(--gold); font-weight: 600; }
 .x-cc-t .on { background: color-mix(in srgb, var(--t) 34%, var(--panel)); }
 .x-cc-t .on small:not(.top) { color: var(--fg2); }
-.x-cc table { width: 100%; margin-top: 6px; border-collapse: collapse; table-layout: fixed; font-size: 13px; }
-.x-cc th, .x-cc td { padding: 4px 4px; text-align: right; white-space: nowrap; }
+.x-cc table { width: 100%; margin-top: .4em; border-collapse: collapse; table-layout: fixed; font-size: 1em; line-height: 1.35; }
+.x-cc th, .x-cc td { padding: .18em .35em; text-align: right; white-space: nowrap; }
 .x-cc th:first-child, .x-cc td:first-child { width: 28%; padding-left: 2px; text-align: left; }
 .x-cc th:nth-child(2) { width: 27%; }
-.x-cc th { font-size: 12px; font-weight: 500; color: var(--mut); border-bottom: 1px solid var(--edge); }
+.x-cc th { font-size: .85em; font-weight: 500; color: var(--mut); border-bottom: 1px solid var(--edge); }
 .x-cc th button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .x-cc th button:hover, .x-cc th.on { color: var(--fg); } .x-cc th.on { font-weight: 600; }
 .x-cc .on:is(th, td) { background: color-mix(in srgb, var(--t) 16%, transparent); }
 .x-cc td.on { font-weight: 700; }
 .x-cc td :is(a, span) { display: inline-flex; align-items: center; color: var(--fg); font-weight: 600; text-decoration: none; }
 .x-cc td a:hover { text-decoration: underline; }
-.x-cc td .seed { width: 15px; height: 15px; margin-left: 4px; font-size: 10px; }
+.x-cc td .seed { width: 1.65em; height: 1.65em; margin-left: .45em; font-size: .7em; }
 .x-cc .me td:first-child > * { color: var(--t); }
-@container (min-width: 1500px) { /* a wide screen: larger cards */
-  .x-mv { grid-template-columns: minmax(370px, 1fr) minmax(0, calc((100vh - var(--mh, 110px)) * 1.65 * var(--k))) minmax(370px, 1fr); }
-  .x-mv-c { gap: 18px; }
-  .x-cc { padding: 12px 14px; }
-  .x-cc header { margin-bottom: 10px; font-size: 17px; } .x-cc header small { font-size: 14px; }
-  .x-cc-t { gap: 6px; } .x-cc-t > div { padding: 8px 10px; }
-  .x-cc-t small { font-size: 13px; } .x-cc-t b { font-size: 21px; }
-  .x-cc table { margin-top: 8px; font-size: 16px; } .x-cc th { font-size: 14px; } .x-cc th, .x-cc td { padding: 6px; }
-  .x-cc td .seed { width: 19px; height: 19px; margin-left: 6px; font-size: 12px; }
+@container (min-width: 1500px) {
   .x-mv-n > b { width: 34px; height: 34px; font-size: 15px; } .x-mv-k > * { font-size: 19px; }
 }
 @container (max-width: 1040px) { /* a large map needs the whole width: the cards under it, a column per side */
-  .x-mv { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  .x-mv { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; font-size: 14px; }
   .x-mv-l { display: none; }
-  .x-mv-m { grid-column: 1 / -1; grid-row: 1; margin-inline: 0; width: min(100%, calc((100vh - var(--mh, 110px)) * 1.65)); justify-self: center; }
+  .x-mv-m { grid-column: 1 / -1; grid-row: 1; margin-inline: 0; width: min(100%, calc(var(--h) * 1.65)); justify-self: center; }
 }
 @container (max-width: 760px) {
   .x-ms { grid-template-columns: 1fr 1fr; gap: 6px 12px; } .x-ms-n.b { grid-row: 1; grid-column: 2; text-align: right; }
@@ -561,13 +555,13 @@ body.x-drag-on .x-side .x-tag:hover { color: var(--t); border-color: color-mix(i
 }
 @container (max-width: 560px) { /* two cards abreast on a phone: the totals' tiles go, each kingdom keeps two figures */
   .x-kvk-b { padding: 12px 10px; }
-  .x-mv { gap: 8px; }
+  .x-mv { gap: 8px; font-size: 12px; }
   .x-mv-n > b { width: 20px; height: 20px; font-size: 10px; border-width: 1.5px; }
   .x-mv-k { top: calc(100% + 2px); gap: 1px; } .x-mv-k > * { padding: 0 4px; border-radius: var(--r-sm); font-size: 11px; } .x-mv-k .seed { display: none; }
   .x-cc-t { grid-template-columns: 1fr; } .x-cc-t > div:not(.on) { display: none; }
   .x-cc th:nth-child(n + 3):not(.on), .x-cc td:nth-child(n + 3):not(.on) { display: none; }
   .x-cc th:first-child, .x-cc td:first-child { width: 36%; } .x-cc th:nth-child(2) { width: auto; }
-  .x-cc table { font-size: 12px; } .x-cc th { font-size: 11px; } .x-cc th, .x-cc td { padding-inline: 2px; }
+  .x-cc { padding-inline: 8px; } .x-cc th, .x-cc td { padding: 4px 2px; }
 }
 /* the same map in a dialog, from the KvK list and page: the window's width, its head stays while the rest scrolls */
 .dlg.xm { width: min(1840px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); overflow: hidden; }
@@ -721,9 +715,11 @@ body.x-drag-on .x-side .x-tag:hover { color: var(--t); border-color: color-mix(i
 #kvkSlot { padding: 12px 16px 0; }
 #kvkSlot .kv-back { margin-bottom: 10px; }
 .kv-hero { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; }
-.kv-hero.has-art { position: relative; overflow: clip; min-height: 368px; justify-content: flex-end; background: linear-gradient(rgb(8 10 14 / .45), rgb(8 10 14 / .45)), var(--art-blur) center / cover no-repeat; --fg: #fff; --fg2: rgb(255 255 255 / .85); --acc: #fff; }
+.kv-hero.has-art { position: relative; overflow: clip; min-height: 210px; justify-content: flex-end; background: linear-gradient(rgb(8 10 14 / .45), rgb(8 10 14 / .45)), var(--art-blur) center / cover no-repeat; --fg: #fff; --fg2: rgb(255 255 255 / .85); --acc: #fff; }
 .kv-hero.has-art > * { position: relative; z-index: 1; }
-.kv-hero > .kv-map { align-self: flex-start; margin-bottom: auto; }
+#kvkPage .kv-hero::before { background-position: center, center 18%; } /* a low frame: the upper part, where the faces are */
+.kv-hero > .kv-map { align-self: flex-start; margin-bottom: auto; height: 40px; padding: 0 16px; font-size: 15px; box-shadow: 0 2px 10px rgb(0 0 0 / .5); }
+.kv-map svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
 .kv-hero.has-art::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(to top, rgb(0 0 0 / .72), transparent); }
 .kv-hero.has-art .mut { color: rgb(255 255 255 / .8); }
 .kv-name { display: flex; flex-direction: column; margin-bottom: 8px; }
