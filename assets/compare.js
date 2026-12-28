@@ -20,6 +20,9 @@ Object.assign(KS.T.vi, {
   pkNote: "Bảng Phân Loại của game, cập nhật {d} UTC, ghép cho {s}. SP-: kingdom khu vực khác, không có dữ liệu người chơi.",
   xShare: "Chia sẻ", xShareTip: "Chép link trang Ghép cặp với các cặp đang chọn", xShared: "Đã chép link",
   pkNoData: "Không có dữ liệu", pkOther: "Ở phe kia", pkPower: "Lực chiến tổng (game)",
+  xkTitle: "Bản đồ KvK", xkNone: "Chọn KvK, hoặc thêm một kingdom đang có KvK: bản đồ và hai phe hiện ở đây.", xkPick: "Chọn KvK", xkFill: "Điền hai phe",
+  xkFind: "Số kingdom hoặc tên KvK", xkNo: "Không tìm thấy KvK nào.", xkOpens: "mở", xkOpened: "đã mở", xkShow: "Hiện bản đồ", xkHide: "Ẩn bản đồ",
+  xkKds: "kingdom", xkLast: "Của mùa trước: mùa này chưa mở", xkPower: "Lực chiến", xkMerits: "CT", xkPart: "{n}/{m} KD có số", xkMapAlt: "Bản đồ {n}: nơi xuất phát của từng phe",
   xSplit: "Chia đôi", xSplitTip: "Hai cặp cạnh nhau (Phe 1 vs 2 | Phe 3 vs 4), chỉ ở màn rộng",
 });
 Object.assign(KS.T.en, {
@@ -37,10 +40,13 @@ Object.assign(KS.T.en, {
   pkNote: "The game's seed table, updated {d} UTC, pairing for {s}. SP-: kingdoms of another region, no player data.",
   xShare: "Share", xShareTip: "Copy a link to this matchup, its pairs filled in", xShared: "Link copied",
   pkNoData: "No data", pkOther: "On the other side", pkPower: "Total power (the game's)",
+  xkTitle: "KvK map", xkNone: "Pick a KvK, or add a kingdom that has one: its map and both sides show here.", xkPick: "Pick a KvK", xkFill: "Fill both sides",
+  xkFind: "Kingdom number or KvK name", xkNo: "No KvK found.", xkOpens: "opens", xkOpened: "opened", xkShow: "Show the map", xkHide: "Hide the map",
+  xkKds: "kingdoms", xkLast: "Of the last season: this one has not opened yet", xkPower: "Power", xkMerits: "Merits", xkPart: "{n}/{m} KD known", xkMapAlt: "Map of {n}: where each camp starts",
   xSplit: "Split", xSplitTip: "Two pairs side by side (Side 1 vs 2 | Side 3 vs 4), on a wide screen only",
 });
 
-const MAX_PER_SIDE = 10, MAX_PAIRS = 5;
+const MAX_PER_SIDE = 12, MAX_PAIRS = 5;
 const POWER_BANDS = [[100e6, 200e6, "100–200M"], [200e6, 300e6, "200–300M"], [300e6, Infinity, "300M+"]];
 const { MIGRATION_BANDS, DECOR_MAX } = KS;
 
@@ -276,6 +282,214 @@ function fillPick(keepY) {
   if (keepY) ul.scrollTop = y;
 }
 
+// ---- the KvK of a pair: the season's map with each camp's kingdoms where they start, and its two sides' totals. All of it,
+// the figures too, comes worked out in data/kvk/match.json (only KvKs of two sides, matched or going on) ----
+let match = null;             // match.json once loaded
+const matchOf = new Map();    // kingdom -> its KvK there
+function loadMatch() {
+  return KS.ui.load("kvk/match.json").then((d) => {
+    if (d && !match) {
+      match = d;
+      for (const b of d.battles) for (const k of b.kingdoms) if (!k.other && !matchOf.has(k.k)) matchOf.set(k.k, b);
+    }
+    return match;
+  });
+}
+const mapOf = (b) => match.maps[b.season];
+const isOver = (b) => b.end && b.end * 1000 <= Date.now(); // ended since the data was written
+// the KvK the pair's kingdoms are in: one for all that have any, else none
+function pairKvk(p) {
+  const found = new Set([...p.a, ...p.b].map((k) => matchOf.get(k)).filter((b) => b && !isOver(b)));
+  return found.size === 1 ? [...found][0] : null;
+}
+// the KvK's two sides as a pair, the blue one first as the map paints them: the kingdoms with players' data
+const sidesOf = (b) => mapOf(b).teams.map((t) => b.kingdoms.filter((k) => t.includes(k.camp) && !k.other && itemOf(k.k)).map((k) => k.k).slice(0, MAX_PER_SIDE));
+const same = (x, y) => x.length === y.length && x.every((k) => y.includes(k));
+const cName = (k) => kName(k.k + (k.other ? OTHER : 0));
+const ownSeed = (k) => (k.seed ? `<i class="seed s${k.seed}">${LETTER[k.seed]}</i>` : "");
+const utcDay = (s) => { const d = new Date(s * 1000); return `${two(d.getUTCDate())}/${two(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`; };
+const kvkLine = (b) => [KS.season.status(b.status), `${tr(b.open * 1000 > Date.now() ? "xkOpens" : "xkOpened")} ${utcDay(b.open)}`].filter(Boolean).join(" · ");
+function setKvk(n, b) {
+  const [a, z] = sidesOf(b);
+  cfg.pairs[n] = { a, b: z };
+  save(); draw();
+}
+
+// the block's figures: [key, name, whole numbers, tip]. The camps' cards show three of them, the third is the players of max
+// decor, or all players when no kingdom has it; the one clicked (cfg.kvkBy) orders the kingdoms and has the colour
+const FIGS = () => ({ power: [tr("xkPower")], powerMax: [KS.label(KS.BY_KEY.powerMax)], merits: [KS.label(KS.BY_KEY.merits)],
+  decorMax: [KS.label(KS.BY_KEY.maxDecor.full), true, tr("xCount")], players: [tr("xCount"), true, `> ${match.minPower / 1e6}M`] });
+const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+const figText = (f, v) => (v == null ? "–" : f[1] ? numFmt().format(v) : KS.compact(v));
+
+const teamName = (b, i) => { const n = mapOf(b).names[i]; return n[state.lang] || n.en; };
+// a camp's card: its side and number, its three totals with their place among the camps, then a line per kingdom
+function campCard(b, camp, side, picked, again) {
+  const figs = FIGS(), keys = ["power", "merits", b.sides.some((s) => s.decorMax != null) ? "decorMax" : "players"], by = keys.includes(cfg.kvkBy) ? cfg.kvkBy : "power";
+  const c = el("article", "x-cc " + side), sum = b.camps[camp], camps = Object.values(b.camps), list = b.kingdoms.filter((k) => k.camp === camp);
+  c.dataset.camp = camp;
+  const head = c.appendChild(el("header"));
+  head.append(el("b", "", `${teamName(b, side === "a" ? 0 : 1)} ${ROMAN[camp]}`), el("small", "", `${list.length} KD`));
+  const tiles = c.appendChild(el("div", "x-cc-t"));
+  for (const key of keys) {
+    const t = tiles.appendChild(el("div", key === by ? "on" : "")), v = sum[key], place = 1 + camps.filter((x) => (x[key] ?? -1) > v).length;
+    t.append(el("small", "", key === "merits" ? tr("xkMerits") : figs[key][0]), el("b", "", figText(figs[key], v)));
+    t.appendChild(el("small", v != null && place === 1 ? "top" : "", v == null ? "–" : `#${place}/${camps.length}`));
+    t.title = [figs[key][0], figs[key][2], v != null && numFmt().format(v)].filter(Boolean).join(" · ");
+  }
+  const table = c.appendChild(el("table")), hr = table.appendChild(el("thead")).appendChild(el("tr")), body = table.appendChild(el("tbody"));
+  hr.appendChild(el("th", "", "KD"));
+  for (const key of keys) {
+    const x = hr.appendChild(el("th", key === by ? "on" : "")).appendChild(el("button", "", key === "merits" ? tr("xkMerits") : key === "decorMax" ? KS.label(KS.BY_KEY.maxDecor) : figs[key][0])); // "Decor": its tile above says max
+    x.type = "button"; x.setAttribute("aria-pressed", String(key === by));
+    x.onclick = () => { cfg.kvkBy = key; save(); again(); };
+  }
+  for (const k of [...list].sort((x, y) => (y[by] ?? -1) - (x[by] ?? -1))) {
+    const r = body.appendChild(el("tr", picked.has(k.k) && !k.other ? "me" : "")), name = r.appendChild(el("td")).appendChild(el(k.other ? "span" : "a"));
+    if (!k.other) name.href = "#k=" + k.k;
+    name.innerHTML = cName(k) + ownSeed(k);
+    if (k.tag) name.title = k.tag;
+    for (const key of keys) r.appendChild(el("td", key === by ? "on" : "", figText(figs[key], k[key])));
+  }
+  return c;
+}
+
+// the map in the middle, the first side's cards on its left, the second's on its right (a narrow box: under it, style.css).
+// On the map each camp's number, and its kingdoms' too when it has only one or two; a camp and its card light up together.
+// A line joins the two when the camp is on its card's half of the map; the others would run across it (the user, 28/12)
+const ON_MAP = 2, SVG = "http://www.w3.org/2000/svg";
+function mapView(b, picked, again) {
+  const m = mapOf(b), view = el("div", "x-mv"), mid = el("div", "x-mv-m"), img = mid.appendChild(el("img"));
+  img.src = m.img + "?v=1"; img.width = m.w; img.height = m.h; img.alt = tr("xkMapAlt").replace("{n}", b.name);
+  const [l, r] = m.edges.map((v) => Math.max(0, v - 0.01)); // the picture without its empty edges is as wide as its column
+  view.style.setProperty("--k", 1 - l - r); view.style.setProperty("--l", l / (l + r - 1)); view.style.setProperty("--r", r / (l + r - 1));
+  const lines = mid.appendChild(document.createElementNS(SVG, "svg")), joined = [];
+  lines.setAttribute("class", "x-mv-l"); lines.setAttribute("aria-hidden", "true");
+  const cols = m.teams.map((camps, i) => {
+    const col = el("div", "x-mv-c"), side = "ab"[i];
+    for (const camp of [...camps].sort((x, y) => m.camps[x][1] - m.camps[y][1])) { // from the top down, as on the map: the lines do not cross
+      const list = b.kingdoms.filter((k) => k.camp === camp), spot = mid.appendChild(el("div", "x-mv-n " + side));
+      [spot.style.left, spot.style.top] = m.camps[camp].map((v) => 100 * v + "%");
+      const dot = spot.appendChild(el("b", "", ROMAN[camp]));
+      if (!list.length) continue;
+      if (list.length <= ON_MAP) {
+        const names = spot.appendChild(el("div", "x-mv-k"));
+        for (const k of list) {
+          const x = names.appendChild(el(k.other ? "span" : "a", picked.has(k.k) && !k.other ? "me" : ""));
+          if (!k.other) x.href = "#k=" + k.k;
+          x.innerHTML = cName(k) + ownSeed(k);
+          if (k.tag) x.title = k.tag;
+        }
+      }
+      const card = col.appendChild(campCard(b, camp, side, picked, again));
+      const line = (m.camps[camp][0] < 0.5) === (i === 0) && lines.appendChild(document.createElementNS(SVG, "path"));
+      if (line) { line.setAttribute("class", side); joined.push({ line, dot, card, i }); }
+      for (const e of [spot, card]) for (const on of [true, false]) e.addEventListener(on ? "pointerenter" : "pointerleave", () => { for (const x of [spot, card, line]) if (x) x.classList.toggle("hot", on); });
+    }
+    return col;
+  });
+  view.append(cols[0], mid, cols[1]);
+  new ResizeObserver(() => {
+    const o = mid.getBoundingClientRect();
+    if (o.width) for (const { line, dot, card, i } of joined) {
+      const c = card.getBoundingClientRect(), d = dot.getBoundingClientRect(), [x1, x2] = i ? [c.left, d.right] : [c.right, d.left];
+      const y1 = c.top + c.height / 2 - o.top, y2 = d.top + d.height / 2 - o.top, bend = (x2 - x1) / 2;
+      line.setAttribute("d", `M${x1 - o.left} ${y1}c${bend} 0 ${bend} ${y2 - y1} ${x2 - x1} ${y2 - y1}`);
+    }
+  }).observe(view);
+  return view;
+}
+// the two sides against each other, one line over the map: a cell per figure, each side's bar from the middle out
+function sidesBar(b) {
+  const box = el("div", "x-ms");
+  box.append(el("b", "x-ms-n a", teamName(b, 0)));
+  const cells = box.appendChild(el("div", "x-ms-c"));
+  for (const [key, f] of Object.entries(FIGS())) {
+    const v = b.sides.map((s) => s[key]);
+    if (v[0] == null && v[1] == null) continue;
+    const c = cells.appendChild(el("div")), most = Math.max(v[0] || 0, v[1] || 0), row = c.appendChild(el("div", "x-ms-v")), bar = c.appendChild(el("div", "x-ms-b"));
+    // how far ahead, only when both sides have the figure of every kingdom of theirs
+    const whole = b.sides.every((s) => s.have[key] === s.kingdoms), low = Math.min(...v), i = v[0] >= v[1] ? 0 : 1;
+    c.prepend(el("small", "mut", f[0]));
+    ["a", "b"].forEach((s, j) => {
+      row.appendChild(el("b", s + (whole && j === i && low !== most ? " lead" : ""), figText(f, v[j])));
+      bar.appendChild(el("span", s)).appendChild(el("i")).style.width = (most ? (100 * (v[j] || 0)) / most : 0).toFixed(2) + "%";
+    });
+    c.appendChild(whole && low > 0 && low !== most ? el("small", "ab"[i], `+${numFmt(1).format((100 * (most - low)) / low)}%`)
+      : el("small", "mut", whole ? "=" : tr("xkPart").replace("{n}", b.sides.reduce((x, s) => x + (s.have[key] || 0), 0)).replace("{m}", b.kingdoms.length)));
+    c.title = [f[0], key === "merits" && b.open * 1000 > Date.now() ? tr("xkLast") : f[2], v.map((x) => (x == null ? "–" : numFmt().format(x))).join(" / ")].filter(Boolean).join(" · ");
+  }
+  box.append(el("b", "x-ms-n b", teamName(b, 1)));
+  return box;
+}
+// the block under a pair's two sides: the KvK's name and buttons, and (unless folded) its map
+function kvkBlock(n, p) {
+  const b = match && pairKvk(p), sec = el("section", "x-kvk"), top = sec.appendChild(el("div", "x-kvk-h")), text = top.appendChild(el("div", "x-gt"));
+  text.append(el("h3", "", b ? b.name : tr("xkTitle")), el("p", "x-gd", b ? `${kvkLine(b)} · ${b.kingdoms.length} ${tr("xkKds")}` : tr("xkNone")));
+  const btn = (cls, label, on) => { const x = top.appendChild(el("button", "btn " + cls, label)); x.type = "button"; x.onclick = on; return x; };
+  const full = b && sidesOf(b);
+  if (b && !(same(full[0], p.a) && same(full[1], p.b))) btn("primary x-kvk-f", tr("xkFill"), () => setKvk(n, b));
+  btn("x-kvk-p", tr("xkPick"), () => openKvk(n));
+  if (b) {
+    const fold = btn("icon x-kvk-o", "", () => { cfg.noMap = !cfg.noMap; save(); draw(); });
+    fold.innerHTML = `<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor"/></svg>`;
+    fold.title = tr(cfg.noMap ? "xkShow" : "xkHide"); fold.setAttribute("aria-label", fold.title); fold.setAttribute("aria-expanded", String(!cfg.noMap));
+    if (!cfg.noMap) {
+      const picked = new Set([...p.a, ...p.b]);
+      sec.appendChild(el("div", "x-kvk-b")).append(sidesBar(b), mapView(b, picked, draw));
+    }
+  }
+  return sec;
+}
+
+// the KvK picker: the maps matched and going on, found by a kingdom's number or the map's name; a click fills both sides
+let kdlg = null, mdlg = null;
+function openKvk(n) {
+  if (!kdlg) {
+    kdlg = el("dialog", "dlg xp xk");
+    kdlg.innerHTML = `<form method="dialog" class="dlg-in">
+      <div class="dlg-top"><h2></h2><button class="btn icon" value="close" aria-label="Close">✕</button></div>
+      <input class="xp-q" type="search" autocomplete="off">
+      <ul class="klist xk-list" role="listbox"></ul>
+    </form>`;
+    document.body.appendChild(kdlg);
+    const q = kdlg.querySelector(".xp-q"), ul = kdlg.querySelector("ul");
+    q.addEventListener("input", fillKvk);
+    q.addEventListener("keydown", (e) => { if (KS.listKeys(e, ul, pickKvk)) e.preventDefault(); });
+    ul.onclick = (e) => { const li = e.target.closest("li[data-k]"); if (li) pickKvk(Number(li.dataset.k)); };
+  }
+  kdlg.dataset.n = n;
+  kdlg.querySelector(".xp-q").value = "";
+  loadMatch().then(() => {
+    fillKvk();
+    if (!kdlg.open) kdlg.showModal();
+    kdlg.querySelector("ul").scrollTop = 0;
+    if (!matchMedia("(pointer: coarse)").matches) kdlg.querySelector(".xp-q").focus();
+  });
+}
+function pickKvk(id) {
+  const b = match?.battles.find((x) => x.id === id);
+  if (!b) return;
+  kdlg.close();
+  setKvk(Number(kdlg.dataset.n), b);
+}
+function fillKvk() {
+  const q = kdlg.querySelector(".xp-q"), ul = kdlg.querySelector("ul"), find = q.value.trim().toLowerCase().replace(/^#/, "");
+  kdlg.querySelector("h2").textContent = tr("xkPick");
+  q.placeholder = tr("xkFind");
+  const hit = (k) => !!find && String(k.k).startsWith(find);
+  const list = (match?.battles || []).filter((b) => !isOver(b) && (!find || b.name.toLowerCase().includes(find) || b.kingdoms.some(hit)));
+  // the KvK of a kingdom typed in full before the ones it only starts
+  if (find) list.sort((x, y) => y.kingdoms.some((k) => String(k.k) === find) - x.kingdoms.some((k) => String(k.k) === find));
+  if (!list.length) { ul.innerHTML = `<li class="none">${tr("xkNo")}</li>`; return; }
+  ul.innerHTML = list.map((b) => {
+    const side = (t, s) => `<span class="xk-s ${s}">${b.kingdoms.filter((k) => t.includes(k.camp)).map((k) => `<i${hit(k) ? ' class="hit"' : ""}>${cName(k)}</i>`).join("")}</span>`;
+    const [a, z] = mapOf(b).teams;
+    return `<li role="option" data-k="${b.id}"><b>${b.name}</b><small>${kvkLine(b)}</small>${side(a, "a")}${side(z, "b")}</li>`;
+  }).join("");
+  ul.querySelector("li").classList.add("act");
+}
+
 function picker(n, side) {
   const wrap = el("div", "x-add"), pair = cfg.pairs[n] ?? { a: [], b: [] };
   const add = el("button", "x-add-btn", tr("xAdd"));
@@ -407,32 +621,28 @@ function controls() {
 }
 
 // ---- results ----
-function eachKingdom(fa, fb) {
-  const wrap = el("div", "tbl-wrap"), t = el("table", "tbl x-tbl"), hr = el("tr");
-  ["xKingdom", "xCount", "power", "powerMax", "merits", "kills", "xScan"]
-    .forEach((k) => hr.appendChild(el("th", "", KS.BY_KEY[k] ? KS.label(KS.BY_KEY[k]) : tr(k))));
-  t.appendChild(el("thead")).appendChild(hr);
-  const tb = t.appendChild(el("tbody"));
+// the kingdoms one by one: a table per side, side 1's on the left as everywhere on the page
+function eachKingdom(fa, fb, pn) {
+  const box = el("div", "x-each");
   for (const [side, files] of [["a", fa], ["b", fb]]) {
+    const wrap = box.appendChild(el("div", "tbl-wrap " + side)), t = wrap.appendChild(el("table", "tbl x-tbl")), hr = t.appendChild(el("thead")).appendChild(el("tr"));
+    hr.appendChild(el("th", "x-sd " + side, sideName(pn, side)));
+    for (const k of ["xCount", "power", "powerMax", "merits", "kills"]) hr.appendChild(el("th", "", KS.BY_KEY[k] ? KS.label(KS.BY_KEY[k]) : tr(k)));
+    const tb = t.appendChild(el("tbody"));
     const rows = files.filter(Boolean).map((f) => ({ f, ps: f.players.filter((p) => KS.filterPower(p) > KS.minOf(f.kingdom, cfg.minStep)) }));
     rows.sort((x, y) => (measure(KS.BY_KEY.power, y.ps) ?? 0) - (measure(KS.BY_KEY.power, x.ps) ?? 0));
     for (const { f, ps } of rows) {
-      const r = el("tr");
+      const r = tb.appendChild(el("tr"));
+      r.title = f.scan; // the day of its figures
       r.appendChild(el("td", "x-k " + side, "#" + f.kingdom));
       r.appendChild(el("td", "", numFmt().format(ps.length)));
       for (const k of ["power", "powerMax", "merits", "kills"]) r.appendChild(el("td", "", show(KS.BY_KEY[k], measure(KS.BY_KEY[k], ps))));
-      r.appendChild(el("td", "mut", f.scan));
       r.onclick = () => { location.hash = "k=" + f.kingdom; };
-      tb.appendChild(r);
     }
   }
-  wrap.appendChild(t);
-  return wrap;
+  return box;
 }
 
-// the two sides as cards, two abreast: each a small table, a line per side and a column per figure (its value and
-// a bar under it, on the larger side's scale); the columns that do not fit the card's width go on in another block
-const SIDE_W = 56, COL_W = { compact: 128, full: 176 };
 // a side's unit focus, from its kingdoms' own figures (rollup.json), not from their players added up here: a side of
 // several kingdoms is those kingdoms' figures together. Drawn as the Kingdom table's column, in the Players card
 function focusOf(ks) {
@@ -444,13 +654,15 @@ function focusOf(ks) {
     any = true;
     for (const u of ["meritInfantry", "meritCavalry", "meritArcher", "meritMagic"]) r[u] = (r[u] || 0) + (x[u] || 0);
   }
-  const c = el("div", "x-c x-focus");
+  const c = el("div", "x-focus");
   c.appendChild(any ? KS.ui.focusCell(r) : el("span", "mut", "–"));
   return c;
 }
 
+// the two sides as cards, two abreast. Every figure in every card is the same line: side 1's value and bar, the figure's
+// name in the middle, side 2's bar and value; the bars grow from the middle, on the larger side's scale
 function duels(pa, pb, pair, pn) {
-  const box = el("div", "x-duels"), int = (v) => numFmt().format(v);
+  const box = el("div", "x-duels" + (state.compact ? "" : " x-full")), int = (v) => numFmt().format(v);
   const short = (c) => (v) => (c.type === "num" && state.compact ? KS.compact(v) : show(c, v)); // follows the 1.2M switch
   const col = (k, name, icon) => { const c = KS.BY_KEY[k]; return [name || KS.label(c), (ps) => measure(c, ps), short(c), icon]; };
   const main = (k, name) => col(k, name).slice(0, 3); // a card's own figure: name, value, text
@@ -464,87 +676,54 @@ function duels(pa, pb, pair, pn) {
   const decorPets = [[KS.label(KS.BY_KEY.maxDecor.full), (ps) => ps.filter((p) => (p.maxDecor ?? 0) >= DECOR_MAX).length, int], owners("pets8Skills3Star")];
   // the players by estimated decoration buff, each once at the highest step, as the Kingdom page's card (the user, 23/12)
   const decorSteps = KS.DECOR_STEPS.map((s) => { const t = s === 65 ? "65%" : `${s}%+`; return [t, (ps) => ps.filter((p) => KS.decorStep(p) === s).length, int, null, null, `Decor ${t}`]; });
-  // [key, card name = its own figure's, value, text, the other figures, the breakdown line, how many figures lead]; a
-  // card with a breakdown shows its leading figures larger: the rest is more about them
+  // [key, card name = its own figure's, value, text, the other figures, the breakdown: smaller lines under them]. In pairs:
+  // two cards abreast have about as many lines
   const items = [
     ["players", tr("xCount"), (ps) => ps.length, int, [], decorPets.slice(1)],
-    ["migrationScore", ...main("migrationScore", tr("xMigrationSum")), [], bands("migrationScore", MIGRATION_BANDS, tr("xMigrationBand"))],
-    ["power", ...main("powerMax"), [col("power")], bands("powerMax", peak, tr("xBand")), 2],
-    ["maxDecor", ...decorPets[0], [], decorSteps],
-    ["merits", ...main("merits"), [col("meritsMax")],
-      [col("meritInfantry", tr("xInfantry")), col("meritCavalry", tr("xCavalry")), col("meritArcher", tr("xArcher")), col("meritMagic", tr("xMagic"))], 2],
     ["kills", ...main("kills"), [col("deaths", null, "deaths"), col("heals", null, "heals")]],
+    ["power", ...main("powerMax"), [col("power")], bands("powerMax", peak, tr("xBand"))],
+    ["merits", ...main("merits"), [col("meritsMax")],
+      [col("meritInfantry", tr("xInfantry")), col("meritCavalry", tr("xCavalry")), col("meritArcher", tr("xArcher")), col("meritMagic", tr("xMagic"))]],
+    ["migrationScore", ...main("migrationScore", tr("xMigrationSum")), [], bands("migrationScore", MIGRATION_BANDS, tr("xMigrationBand"))],
+    ["maxDecor", ...decorPets[0], [], decorSteps],
   ];
   if (cfg.short) items.splice(0, items.length,
     ["players", tr("xCount"), (ps) => ps.length, int, [], decorPets],
     ["migrationScore", ...main("migrationScore", tr("xMigrationSum")), []],
     ["power", ...main("powerMax"), []],
     ["merits", ...main("merits"), []]);
-  const value = (side, v, other, text) => {
-    const lead = v != null && other != null && v > other, b = el("b", side + (lead ? " lead" : ""));
+  const half = (row, side, v, other, text) => {
+    const high = Math.max(v || 0, other || 0), lead = v != null && other != null && v > other, b = el("b", "x-v " + side + (lead ? " lead" : ""));
     b.appendChild(el("span", "", v == null ? "–" : text(v)));
-    if (lead) b.appendChild(el("small", "", "+" + text(v - other))); // how far ahead, small, after the value
-    return b;
+    if (lead) b.appendChild(el("small", "", "+" + (v - other >= 1e6 ? KS.compact(v - other) : text(v - other)))); // how far ahead, small, beside the value; short for a large one
+    const bar = el("span", "x-d-bar " + side);
+    bar.appendChild(el("i")).style.width = (high > 0 ? (100 * Math.max(0, v || 0)) / high : 0).toFixed(2) + "%";
+    row.append(b, bar);
   };
-  const cell = (side, v, other, text, cls) => {
-    const c = el("div", "x-c" + (cls ? " " + cls : "")), high = Math.max(v || 0, other || 0);
-    c.appendChild(value(side, v, other, text));
-    c.appendChild(el("span", "x-d-bar " + side)).appendChild(el("i")).style.width = (high > 0 ? (100 * Math.max(0, v || 0)) / high : 0).toFixed(2) + "%";
-    return c;
-  };
-  // the figures in blocks of n columns: a head of names, then side 1's line and side 2's. small: the breakdown line
-  // (smaller text, thinner bars); big: how many figures, from the first, are drawn larger
-  const blocks = (body, figs, n, small, big = 0) => {
-    for (let at = 0; at < figs.length; at += n) {
-      const part = figs.slice(at, at + n), g = body.appendChild(el("div", "x-blk" + (small ? " x-sm" : "")));
-      g.style.gridTemplateColumns = `${SIDE_W}px repeat(${part.length}, minmax(0, 1fr))`; // each block fills the width
-      g.appendChild(el("span"));
-      for (const [name, , , , icon, , tip] of part) {
-        const h = g.appendChild(el("span", "x-h"));
-        if (icon) h.appendChild(iconOf(icon, "x-d-si"));
-        h.appendChild(el("span", "", name)).title = tip || name;
-      }
-      for (const side of ["a", "b"]) {
-        g.appendChild(el("span", "x-sd " + side, sideName(pn, side)));
-        part.forEach(([, va, vb, text, , own], j) => {
-          const cls = at + j < big ? "x-main" : "";
-          g.appendChild(own ? own(side) : side === "a" ? cell("a", va, vb, text, cls) : cell("b", vb, va, text, cls));
-        });
-      }
-    }
-  };
-  // a split page's cards are half as wide: narrower columns, so a card's two leading figures still share their line
-  const wide = !(cfg.split && matchMedia("(min-width: 1100px)").matches);
-  const colW = wide ? COL_W[state.compact ? "compact" : "full"] : state.compact ? 104 : 150;
-  const cols = [0, 1].map(() => box.appendChild(el("div", "x-col")));
-  const figsOf = (list) => list.map(([name, of, fmt, icon, own, tip]) => [name, of(pa), of(pb), fmt, icon, own, tip]);
-  items.forEach(([key, label, get, text, subs, parts, lead = 1], i) => {
-    const d = el("div", "x-duel"), top = el("div", "x-d-top"), body = el("div", "x-d-body");
+  for (const [key, label, get, text, subs, parts] of items) {
+    const d = box.appendChild(el("div", "x-duel")), top = d.appendChild(el("div", "x-d-top")), title = el("span", "x-d-l");
     d.dataset.k = key;
-    top.append(iconOf(key, "x-d-i"), el("span", "x-d-l", key === "maxDecor" ? KS.label(KS.BY_KEY.maxDecor) : label)); // the decor card: "Decor", its own figure "Max decor"
-    const figs = [[label, get(pa), get(pb), text], ...figsOf(subs || [])], small = figsOf(parts || []);
-    if (key === "merits" && !cfg.short) figs.push([KS.label(KS.BY_KEY.unitFocus), null, null, null, null, (side) => focusOf(pair[side])]); // after the best season
-    let n = 0, m = 0;
-    // as many columns as fit, then shared out evenly between the blocks: 7 in 4 is 4 + 3, not 4 + 4 empty slots.
-    // Run at once when the card is put in the page (a page drawn again keeps its height, so its scroll stays), and on resize
-    const even = (count, w) => { const most = Math.max(1, Math.floor((body.clientWidth - SIDE_W) / w)); return Math.ceil(count / Math.ceil(count / most)); };
-    body.fit = () => {
-      if (!body.clientWidth) return;
-      // the breakdown: each of its cells as wide as its longest value needs at its size (~7.5 px a character: a band's
-      // count of players "95", or full merits "1,291,476,754"), all on one line when they fit
-      const fit = even(figs.length, colW), need = Math.max(48, 10 + 7.5 * Math.max(...small.map(([, va, vb, text]) =>
-        Math.max(va == null ? 1 : text(va).length, vb == null ? 1 : text(vb).length)), 0));
-      const fitS = !small.length ? 0 : even(small.length, need);
-      if (fit === n && fitS === m) return;
-      body.innerHTML = "";
-      blocks(body, figs, (n = fit), false, small.length ? lead : 0);
-      if (small.length) blocks(body, small, (m = fitS), true);
+    title.append(iconOf(key, "x-d-i"), key === "maxDecor" ? KS.label(KS.BY_KEY.maxDecor) : label); // the decor card: "Decor", its own figure "Max decor"
+    top.append(el("span", "x-sd a", sideName(pn, "a")), title, el("span", "x-sd b", sideName(pn, "b")));
+    const line = (small, name, icon, tip) => {
+      const r = d.appendChild(el("div", "x-r" + (small ? " x-sm" : ""))), h = r.appendChild(el("span", "x-h"));
+      if (icon) h.appendChild(iconOf(icon, "x-d-si"));
+      h.appendChild(el("span", "", name)).title = tip || name;
+      return r;
     };
-    new ResizeObserver(body.fit).observe(body);
-    d.append(top, body);
-    d.style.order = i; // one column on a phone: the cards read in order
-    cols[i % 2].appendChild(d);
-  });
+    const lines = (list, small) => {
+      for (const [name, of, fmt, icon, , tip] of list) {
+        const r = line(small, name, icon, tip), va = of(pa), vb = of(pb);
+        half(r, "a", va, vb, fmt); half(r, "b", vb, va, fmt);
+      }
+    };
+    lines([[label, get, text], ...subs]);
+    if (key === "merits" && !cfg.short) { // after the best season
+      const r = line(false, KS.label(KS.BY_KEY.unitFocus));
+      for (const side of ["a", "b"]) r.appendChild(focusOf(pair[side])).classList.add(side);
+    }
+    if (parts) lines(parts, true);
+  }
   return box;
 }
 
@@ -554,6 +733,7 @@ async function draw() {
   for (const p of cfg.pairs) { p.a = p.a.filter(itemOf); p.b = p.b.filter(itemOf); }
   tidy();
   // a kingdom just picked shows at once; its figures follow when its file comes (Pages can take most of a second)
+  if (!match) { await loadMatch(); if (me !== token) return; } // small, and first: the map block has its height from the first paint
   const loads = cfg.pairs.map((p) => [p.a.map(load), p.b.map(load)]);
   const waiting = loads.flat(2).some((f) => f.value === undefined);
   if (waiting) paint(loads.map((sides) => sides.map((fs) => fs.map((f) => f.value))));
@@ -582,7 +762,7 @@ function paint(files) {
   if (noted) box.appendChild(note());
   cfg.pairs.forEach((p, n) => {
     const [fa, fb] = files[n], pa = sidePlayers(fa), pb = sidePlayers(fb), sec = box.appendChild(el("section", "x-pair"));
-    sec.appendChild(pairHead(n, pa, pb));
+    sec.append(pairHead(n, pa, pb), kvkBlock(n, p));
     const bad = [...p.a.filter((_, i) => fa[i] === null), ...p.b.filter((_, i) => fb[i] === null)];
     if (bad.length) sec.appendChild(el("p", "hint x-err", `${tr("xLoadErr")} ${bad.map((k) => "#" + k).join(", ")}`));
     // one box for the two hints, as high as the longer one, so going from one to the other moves nothing
@@ -599,12 +779,11 @@ function paint(files) {
     }
     if (!noted) sec.appendChild(note());
     noted = true;
-    sec.append(duels(pa, pb, p, n), group("players", tr("xEach"), tr("xdEach"), eachKingdom(fa, fb)));
-    sec.querySelectorAll(".x-d-body").forEach((b) => b.fit());
+    sec.append(duels(pa, pb, p, n), group("players", tr("xEach"), tr("xdEach"), eachKingdom(fa, fb, n)));
   });
   // the last pair has both sides: an empty one under it for the next, kept once a kingdom is picked in it
   const n = cfg.pairs.length;
-  if (n < MAX_PAIRS && ready(cfg.pairs[n - 1])) box.appendChild(el("section", "x-pair")).appendChild(pairHead(n, [], []));
+  if (n < MAX_PAIRS && ready(cfg.pairs[n - 1])) box.appendChild(el("section", "x-pair")).append(pairHead(n, [], []), kvkBlock(n, { a: [], b: [] }));
   box.scrollTop = keepY;
 }
 
@@ -631,6 +810,28 @@ KS.seeds = { load: loadSeeds, badge: seedBadge, of: (k) => loadSeeds().then(() =
   group: (k) => loadSeeds().then(() => { const s = seedOf.get(k); return s ? { seed: s[0], n: s[1] + 1, ...seeds.groups[s[1]] } : null; }) }; // the ranking's kingdom column (pages.js)
 KS.compare = {
   draw,
+  // a KvK's map and its sides' totals in a dialog (the KvK list's Details, the KvK page's Map details). loadMaps first:
+  // hasMap is false for a KvK of no two sides, or over
+  loadMaps: loadMatch,
+  hasMap: (id) => !!match?.battles.some((b) => b.id === id),
+  openMap(id) {
+    const b = match.battles.find((x) => x.id === id);
+    if (!mdlg) {
+      mdlg = document.body.appendChild(el("dialog", "dlg xm"));
+      mdlg.addEventListener("click", (e) => { if (e.target === mdlg) mdlg.close(); }); // the backdrop
+      addEventListener("hashchange", () => mdlg.close()); // a kingdom of it opened
+    }
+    const box = el("div", "dlg-in"), top = box.appendChild(el("div", "dlg-top")), text = top.appendChild(el("div")), x = top.appendChild(el("button", "btn icon", "✕"));
+    text.append(el("h2", "", b.name), el("p", "x-gd", `${kvkLine(b)} · ${b.kingdoms.length} ${tr("xkKds")}`));
+    x.type = "button"; x.setAttribute("aria-label", "Close"); x.onclick = () => mdlg.close();
+    const body = box.appendChild(el("div", "x-kvk")).appendChild(el("div", "x-kvk-b"));
+    const fill = () => body.replaceChildren(sidesBar(b), mapView(b, new Set(), fill));
+    fill();
+    mdlg.setAttribute("aria-label", tr("xkMapAlt").replace("{n}", b.name));
+    mdlg.replaceChildren(box);
+    mdlg.showModal();
+    mdlg.querySelector(".x-kvk").scrollTop = 0;
+  },
   show() { fromHash(); history.replaceState(null, "", linkHash()); draw(); },
 };
 })();

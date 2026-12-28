@@ -172,14 +172,13 @@ async function drawTop(k) {
     chips.appendChild(c);
   }
   open.href = "#kvk=" + b.id;
-  // the phases only: the milestones are the KvK page's
   const prog = el("div", "k-prog");
-  prog.append(...KS.season.progress(b, false, 1, false));
+  prog.append(...KS.season.progress(b));
   meta.append(line, prog, chips);
 }
 
-// the Matchup of a KvK's two teams (the season's camps of each, kvk_export SEASON_TEAMS), the kingdom's team as side 1;
-// a map of two camps and no teams is camp against camp. Only kingdoms with data (another region's have none); null when
+// the Matchup of a KvK's two teams (the season's camps of each), the blue one of the season's map as side 1, so the sides have
+// the map's colours there; a map of two camps and no teams is camp against camp. Only kingdoms with data (another region's have none); null when
 // there are no two sides to fill
 function matchupLink(b, k) {
   const camps = [...new Set(b.kingdoms.map((x) => x.camp))].sort((x, y) => x - y);
@@ -187,7 +186,7 @@ function matchupLink(b, k) {
   if (!teams) return null;
   const has = (x) => !x.other && state.list.some((i) => i.kingdom === x.k);
   let sides = teams.map((t) => b.kingdoms.filter((x) => t.includes(x.camp) && has(x)).map((x) => x.k));
-  if (sides[1].includes(k)) sides = [sides[1], sides[0]];
+  if (!b.teams && sides[1].includes(k)) sides = [sides[1], sides[0]];
   if (!sides[0].length || !sides[1].length) return null;
   const a = el("a", "btn k-cmp");
   a.append(el("span", "k-cmp-l", tr("iCmp")), el("span", "k-cmp-s", tr("iCmpS")));

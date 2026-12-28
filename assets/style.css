@@ -415,46 +415,52 @@ body.x-drag-on .x-side .x-tag:hover { color: var(--t); border-color: color-mix(i
 .x-gi { width: 24px; height: 24px; flex: none; }
 .x-gt { min-width: 0; }
 .x-gd { margin: 1px 0 0; font-size: 12px; line-height: 1.35; color: var(--mut); }
+.x-each { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.x-each > .b { border-left: 1px solid var(--edge); }
+.x-each .tbl.x-tbl { width: 100%; }
 /* the headline figures of the two sides */
-.x-duels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; margin-bottom: 10px; }
-.x-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.x-duel { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 12px 16px; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--panel); }
-.x-d-top { display: flex; align-items: center; gap: 8px; }
-.x-d-l { font-size: 15px; font-weight: 600; }
-.x-d-i { width: 28px; height: 28px; flex: none; }
+.x-duels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+.x-duel { container-type: inline-size; min-width: 0; padding: 10px 16px 12px; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--panel); font-variant-numeric: tabular-nums; }
+.x-d-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-bottom: 4px; }
+.x-d-l { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+.x-d-i { width: 24px; height: 24px; flex: none; }
 .x-d-si { width: 14px; height: 14px; flex: none; }
-/* a block of the card's table: a head of figure names, then a line per side, each figure its value over a bar */
-.x-d-body { min-width: 0; }
-.x-blk { display: grid; align-items: end; gap: 10px 14px; padding: 10px 0; font-variant-numeric: tabular-nums; }
-.x-blk + .x-blk { border-top: 1px solid var(--line); }
-.x-h { display: flex; align-items: center; gap: 5px; min-width: 0; color: var(--fg); font-size: 13px; font-weight: 700; }
+.x-sd { font-size: 12px; font-weight: 600; white-space: nowrap; }
+.x-sd.b { text-align: right; }
+.x-sd.a, .x-v.a { color: var(--ta); }
+.x-sd.b, .x-v.b { color: var(--tb); }
+/* a figure: value, bar, name, bar, value; the smaller lines are the breakdown of the figures over them */
+.x-r { display: grid; grid-template: "va ba h bb vb" / minmax(0, 1fr) minmax(0, 1fr) 128px minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 0 10px; min-height: 30px; }
+.x-full .x-r { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 128px minmax(0, 1fr) minmax(0, 2fr); }
+.x-r:not(.x-sm) + .x-sm { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+.x-h { grid-area: h; display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; font-size: 13px; font-weight: 600; }
 .x-h span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.x-sd { align-self: center; font-size: 12px; font-weight: 600; white-space: nowrap; }
-/* the Players card: each side's unit focus beside the count, as the Kingdom table shows it */
-.x-focus .us { height: auto; gap: 6px; }
-.x-focus .us small { justify-content: flex-start; }
-.x-sd.a, .x-c b.a { color: var(--ta); }
-.x-sd.b, .x-c b.b { color: var(--tb); }
-.x-c { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-/* the value whole, then its lead on the same line, cut short ("+1.3…") when the cell has no room left: never the value */
-.x-c b { display: flex; align-items: baseline; gap: 5px; min-width: 0; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; }
-.x-c b > span { flex: none; }
-.x-c b.lead { font-weight: 800; }
-.x-c small { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; font-weight: 600; color: var(--fg2); }
-.x-d-bar { display: block; height: 8px; border-radius: var(--r-sm); overflow: hidden; background: color-mix(in srgb, var(--c) 16%, transparent); }
-.x-d-bar i { display: block; height: 100%; border-radius: inherit; background: var(--c); }
-.x-d-bar.a { --c: var(--ta); }
-.x-d-bar.b { --c: var(--tb); }
-/* a card's own figure, when the card breaks it down (Max power, Migration score): larger; the breakdown under it (its
-   players by band) one line of small figures and thin bars, read as more about the figure above */
-.x-c.x-main b { font-size: 16px; }
-.x-blk.x-sm { gap: 6px 10px; padding: 8px 0; }
-.x-blk.x-sm .x-h { font-size: 12px; }
-.x-blk.x-sm .x-sd { font-size: 11px; font-weight: 600; }
-.x-blk.x-sm .x-c { gap: 3px; }
-.x-blk.x-sm .x-c b { font-size: 13px; }
-.x-blk.x-sm .x-c small { font-size: 11px; }
-.x-blk.x-sm .x-d-bar { height: 4px; }
+.x-v { display: flex; align-items: baseline; gap: 6px; min-width: 0; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.x-v.a { grid-area: va; } .x-v.b { grid-area: vb; flex-direction: row-reverse; }
+.x-v > span { flex: none; }
+.x-v.lead { font-weight: 800; }
+/* the value whole; its lead is cut short ("+1.3…") when there is no room left */
+.x-v small { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; font-weight: 600; color: var(--fg2); }
+.x-d-bar { display: flex; height: 8px; border-radius: var(--r-sm); overflow: hidden; background: color-mix(in srgb, var(--c) 16%, transparent); }
+.x-d-bar i { height: 100%; border-radius: inherit; background: var(--c); }
+.x-d-bar.a { --c: var(--ta); grid-area: ba; justify-content: flex-end; }
+.x-d-bar.b { --c: var(--tb); grid-area: bb; }
+.x-focus.a { grid-area: va / va / ba / ba; } .x-focus.b { grid-area: bb / bb / vb / vb; }
+.x-focus .us { height: auto; flex-direction: row; align-items: center; gap: 8px; }
+.x-focus .us small { flex: none; min-width: 76px; justify-content: flex-start; }
+.x-focus.b .us small { justify-content: flex-end; order: 0; }
+.x-r.x-sm { min-height: 24px; }
+.x-sm .x-h { font-size: 12px; font-weight: 500; color: var(--fg2); }
+.x-sm .x-v { font-size: 13px; }
+.x-sm .x-v small { font-size: 11px; }
+.x-sm .x-d-bar { height: 4px; }
+@container (max-width: 520px) { /* a narrow card: the bars under the values */
+  .x-r { grid-template: "va h h vb" auto "ba ba bb bb" auto / minmax(0, 1fr) minmax(0, 52px) minmax(0, 52px) minmax(0, 1fr); gap: 3px 4px; padding: 5px 0; min-height: 0; }
+  .x-full .x-r { grid-template-columns: minmax(0, 1fr) minmax(0, 46px) minmax(0, 46px) minmax(0, 1fr); }
+  .x-full .x-v { font-size: 13px; } .x-full .x-v small { display: none; }
+  .x-d-bar { height: 5px; }
+  .x-focus.a { grid-area: ba; } .x-focus.b { grid-area: bb; }
+}
 /* Split: the pairs two abreast (Side 1 vs 2 | Side 3 vs 4), each pair's cards still two columns; a wide screen only */
 .x-split-btn { display: inline-flex; align-items: center; gap: 6px; }
 .x-split-btn svg { width: 14px; height: 14px; }
@@ -465,9 +471,117 @@ body.x-drag-on .x-side .x-tag:hover { color: var(--t); border-color: color-mix(i
   .cmp.x-split > .x-ctl, .cmp.x-split > .x-note { grid-column: 1 / -1; margin-bottom: 0; }
   .cmp.x-split > .x-pair + .x-pair { margin-top: 0; padding-top: 0; border-top: 0; }
   .cmp.x-split > .x-pair:nth-of-type(2n) { padding-left: 14px; border-left: 1px dashed var(--edge); }
+  .cmp.x-split .x-duels.x-full, .cmp.x-split .x-each { grid-template-columns: minmax(0, 1fr); }
+  .cmp.x-split .x-each > .b { border-left: 0; border-top: 1px solid var(--edge); }
   .cmp.x-split .x-head { grid-template-columns: 1fr 32px 1fr; }
 }
 @media (max-width: 1099px) { .x-split-btn { display: none; } }
+
+/* the KvK of a pair: the season's map with the kingdoms where they start, and the two sides' totals. It fits the width of
+   its own box (a split page's is half as wide), not the screen's */
+.x-kvk { container-type: inline-size; margin-bottom: 10px; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--panel); }
+.x-kvk-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px 10px 16px; }
+.x-kvk-h .x-gt { flex: 1 1 200px; }
+.x-kvk-h h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.x-kvk-o .chev { width: 16px; height: 16px; }
+.x-kvk-b { padding: 12px 16px 16px; }
+.x-kvk-h + .x-kvk-b { border-top: 1px solid var(--line); }
+.x-kvk .a { --t: var(--ta); } .x-kvk .b { --t: var(--tb); }
+/* the two sides, one line: a name at each end, a cell per figure between them */
+.x-ms { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px; margin-bottom: 16px; font-variant-numeric: tabular-nums; }
+.x-ms-n { font-size: 15px; color: var(--t); }
+.x-ms-c { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 20px; }
+.x-ms-c > div { min-width: 0; text-align: center; }
+.x-ms-c small { display: block; font-size: 12px; font-weight: 600; line-height: 1.4; color: var(--t); white-space: nowrap; }
+.x-ms-c small.mut { font-weight: 500; color: var(--mut); }
+.x-ms-v { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+.x-ms-v b { font-weight: 600; color: var(--fg2); } .x-ms-v b.lead { font-weight: 700; color: var(--t); }
+.x-ms-b { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin: 3px 0; }
+.x-ms-b span { height: 5px; background: color-mix(in srgb, var(--t) 14%, transparent); overflow: hidden; }
+.x-ms-b .a { display: flex; justify-content: flex-end; border-radius: var(--r-sm) 0 0 var(--r-sm); } .x-ms-b .b { border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+.x-ms-b i { display: block; height: 100%; background: var(--t); }
+/* each side's cards beside the map, which takes the width left, up to a screen's height */
+.x-mv { display: grid; grid-template-columns: minmax(290px, 1fr) minmax(0, calc((100vh - var(--mh, 110px)) * 1.65 * var(--k))) minmax(290px, 1fr); align-items: center; }
+.x-mv-c { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.x-mv-m { position: relative; margin-inline: calc(var(--l) * 100%) calc(var(--r) * 100%); } /* the picture's empty edges go under the cards */
+.x-mv-m img { display: block; width: 100%; height: auto; }
+.x-mv-l { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(0 0 1.5px rgb(0 0 0 / .9)); }
+.x-mv-l path { fill: none; stroke: color-mix(in srgb, var(--t) 65%, #fff); stroke-width: 2; }
+.x-mv-l path.hot { stroke: #fff; stroke-width: 3; }
+.x-mv-n { position: absolute; transform: translate(-50%, -50%); }
+.x-mv-n > b { display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid #fff; border-radius: 50%; background: color-mix(in srgb, var(--t) 72%, #000); font-size: 14px; font-weight: 800; line-height: 1; color: #fff; box-shadow: 0 1px 6px rgb(0 0 0 / .6); }
+.x-mv-n.hot { z-index: 1; } .x-mv-n.hot > b { background: var(--t); }
+.x-mv-k { position: absolute; top: calc(100% + 5px); left: 50%; display: flex; flex-direction: column; gap: 3px; transform: translateX(-50%); }
+.x-mv-k > * { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 3px 9px; border: 1px solid rgb(255 255 255 / .3); border-radius: var(--r-md); background: rgb(10 12 18 / .84); font-size: 17px; font-weight: 700; line-height: 1.25; color: #fff; text-decoration: none; }
+.x-mv-k > a:hover, .x-mv-k > .me { border-color: #fff; }
+.x-mv-k .seed { width: 18px; height: 18px; margin: 0; font-size: 11px; }
+.x-cc { min-width: 0; padding: 8px; border: 1px solid var(--edge); border-top: 3px solid var(--t); border-radius: var(--r-lg); background: var(--panel2); font-variant-numeric: tabular-nums; }
+.x-cc.hot { border-color: var(--t); }
+.x-cc header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 13px; }
+.x-cc header small { font-size: 12px; color: var(--mut); }
+.x-cc-t { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.x-cc-t > div { padding: 5px 7px; border-radius: var(--r-sm); background: var(--hover); background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.x-cc-t small { display: block; font-size: 11px; line-height: 1.35; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.x-cc-t b { display: block; font-size: 15px; line-height: 1.25; }
+.x-cc-t small.top { color: var(--gold); font-weight: 600; }
+.x-cc-t .on { background: color-mix(in srgb, var(--t) 34%, var(--panel)); }
+.x-cc-t .on small:not(.top) { color: var(--fg2); }
+.x-cc table { width: 100%; margin-top: 6px; border-collapse: collapse; table-layout: fixed; font-size: 13px; }
+.x-cc th, .x-cc td { padding: 4px 4px; text-align: right; white-space: nowrap; }
+.x-cc th:first-child, .x-cc td:first-child { width: 28%; padding-left: 2px; text-align: left; }
+.x-cc th:nth-child(2) { width: 27%; }
+.x-cc th { font-size: 12px; font-weight: 500; color: var(--mut); border-bottom: 1px solid var(--edge); }
+.x-cc th button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.x-cc th button:hover, .x-cc th.on { color: var(--fg); } .x-cc th.on { font-weight: 600; }
+.x-cc .on:is(th, td) { background: color-mix(in srgb, var(--t) 16%, transparent); }
+.x-cc td.on { font-weight: 700; }
+.x-cc td :is(a, span) { display: inline-flex; align-items: center; color: var(--fg); font-weight: 600; text-decoration: none; }
+.x-cc td a:hover { text-decoration: underline; }
+.x-cc td .seed { width: 15px; height: 15px; margin-left: 4px; font-size: 10px; }
+.x-cc .me td:first-child > * { color: var(--t); }
+@container (min-width: 1500px) { /* a wide screen: larger cards */
+  .x-mv { grid-template-columns: minmax(370px, 1fr) minmax(0, calc((100vh - var(--mh, 110px)) * 1.65 * var(--k))) minmax(370px, 1fr); }
+  .x-mv-c { gap: 18px; }
+  .x-cc { padding: 12px 14px; }
+  .x-cc header { margin-bottom: 10px; font-size: 17px; } .x-cc header small { font-size: 14px; }
+  .x-cc-t { gap: 6px; } .x-cc-t > div { padding: 8px 10px; }
+  .x-cc-t small { font-size: 13px; } .x-cc-t b { font-size: 21px; }
+  .x-cc table { margin-top: 8px; font-size: 16px; } .x-cc th { font-size: 14px; } .x-cc th, .x-cc td { padding: 6px; }
+  .x-cc td .seed { width: 19px; height: 19px; margin-left: 6px; font-size: 12px; }
+  .x-mv-n > b { width: 34px; height: 34px; font-size: 15px; } .x-mv-k > * { font-size: 19px; }
+}
+@container (max-width: 1040px) { /* a large map needs the whole width: the cards under it, a column per side */
+  .x-mv { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  .x-mv-l { display: none; }
+  .x-mv-m { grid-column: 1 / -1; grid-row: 1; margin-inline: 0; width: min(100%, calc((100vh - var(--mh, 110px)) * 1.65)); justify-self: center; }
+}
+@container (max-width: 760px) {
+  .x-ms { grid-template-columns: 1fr 1fr; gap: 6px 12px; } .x-ms-n.b { grid-row: 1; grid-column: 2; text-align: right; }
+  .x-ms-c { grid-column: 1 / -1; grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; }
+}
+@container (max-width: 560px) { /* two cards abreast on a phone: the totals' tiles go, each kingdom keeps two figures */
+  .x-kvk-b { padding: 12px 10px; }
+  .x-mv { gap: 8px; }
+  .x-mv-n > b { width: 20px; height: 20px; font-size: 10px; border-width: 1.5px; }
+  .x-mv-k { top: calc(100% + 2px); gap: 1px; } .x-mv-k > * { padding: 0 4px; border-radius: var(--r-sm); font-size: 11px; } .x-mv-k .seed { display: none; }
+  .x-cc-t { grid-template-columns: 1fr; } .x-cc-t > div:not(.on) { display: none; }
+  .x-cc th:nth-child(n + 3):not(.on), .x-cc td:nth-child(n + 3):not(.on) { display: none; }
+  .x-cc th:first-child, .x-cc td:first-child { width: 36%; } .x-cc th:nth-child(2) { width: auto; }
+  .x-cc table { font-size: 12px; } .x-cc th { font-size: 11px; } .x-cc th, .x-cc td { padding-inline: 2px; }
+}
+/* the same map in a dialog, from the KvK list and page: the window's width, its head stays while the rest scrolls */
+.dlg.xm { width: min(1840px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); overflow: hidden; }
+.dlg.xm .dlg-in { gap: 0; padding: 0; }
+.dlg.xm .dlg-top { gap: 12px; padding: 12px 12px 12px 16px; border-bottom: 1px solid var(--line); }
+.dlg.xm h2 { font-size: 18px; }
+.dlg.xm .x-kvk { --mh: 220px; min-height: 0; margin: 0; border: 0; border-radius: 0; overflow: hidden auto; overscroll-behavior: contain; }
+.dlg.xk .xk-list { flex: 1 1 auto; max-height: none; min-height: 120px; }
+.xk-list li:not(.none) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; padding: 10px 8px; }
+.xk-list li small { text-align: right; font-size: 12px; color: var(--mut); }
+.xk-s { --t: var(--ta); display: flex; flex-wrap: wrap; gap: 2px 8px; }
+.xk-s.b { --t: var(--tb); justify-content: flex-end; }
+.klist li .xk-s i { font-style: normal; font-size: 13px; font-weight: 600; color: var(--t); }
+.klist li .xk-s i.hit { text-decoration: underline; text-underline-offset: 3px; }
 
 /* rankings, growth, migration */
 .dv-ctl { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-bottom: 10px; }
@@ -521,8 +635,8 @@ body.x-drag-on .x-side .x-tag:hover { color: var(--t); border-color: color-mix(i
   .sort-box { min-width: 0; }
   .sort-box label { min-width: 0; padding-left: 4px; }
   .sort-box label > span { display: none; }
-  .x-duels { display: flex; flex-direction: column; align-items: stretch; }
-  .x-col { display: contents; }
+  .x-duels, .x-each { grid-template-columns: minmax(0, 1fr); }
+  .x-each > .b { border-left: 0; border-top: 1px solid var(--edge); }
   .x-duel { padding: 10px 12px; }
   .x-side .x-tag, .x-side .x-add-btn { height: 36px; }
   .x-side .x-tag { font-size: 16px; padding: 0 10px; }
@@ -578,16 +692,8 @@ body.x-drag-on .x-side .x-tag:hover { color: var(--t); border-color: color-mix(i
 
 /* ---- KvK page ---- */
 .kv-back { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; color: var(--fg2); text-decoration: none; }
-.kv-season { margin: 18px 0 8px; font-size: 14px; font-weight: 600; }
-.kv-c { font-size: 12px; color: var(--fg2); white-space: nowrap; }
 .kv-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.kv-group { display: inline-flex; align-items: center; gap: 3px; }
-.kv-group .kd { min-width: 34px; padding: 1px 4px; font-size: 12px; }
-.kv-group .mut { font-size: 12px; margin-right: 2px; }
 .kv-other { opacity: .55; border-style: dashed; }
-.kv-head { display: flex; flex-direction: column; gap: 8px; max-width: 520px; }
-.kv-head h3 { margin: 0; font-size: 16px; }
-.kv-players .dv-ctl { margin-bottom: 8px; }
 .dv-wrap .tbl td:has(.kv-chips) { max-width: 240px; min-width: 150px; white-space: normal; }
 .dv-wrap .tbl th:not(.nm) { text-align: center; }
 .kv-panel { margin-bottom: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); }
@@ -599,7 +705,6 @@ body.x-drag-on .x-side .x-tag:hover { color: var(--t); border-color: color-mix(i
 .kv-panel:has(.tbl-wrap) .tbl-wrap { margin-inline: 2px; }
 .kv-panel:has(.tbl-wrap)::before { content: ""; position: absolute; inset: 0 auto 0 -1px; z-index: 5; width: 4px; background: var(--panel); pointer-events: none; }
 .kv-panel:has(.tbl-wrap) .kv-note { margin: 10px 12px; }
-.kv-head.kv-panel { max-width: none; }
 .kv-note { margin: 0 0 8px; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--gold-solid) 30%, transparent); border-radius: var(--r-md); background: color-mix(in srgb, var(--gold-solid) 8%, transparent); color: var(--fg2); font-size: 12px; }
 .kv-total td { color: var(--fg); font-weight: 600; }
 .kv-kd td { background: color-mix(in srgb, var(--panel2) 45%, transparent); }
@@ -618,6 +723,7 @@ body.x-drag-on .x-side .x-tag:hover { color: var(--t); border-color: color-mix(i
 .kv-hero { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; }
 .kv-hero.has-art { position: relative; overflow: clip; min-height: 368px; justify-content: flex-end; background: linear-gradient(rgb(8 10 14 / .45), rgb(8 10 14 / .45)), var(--art-blur) center / cover no-repeat; --fg: #fff; --fg2: rgb(255 255 255 / .85); --acc: #fff; }
 .kv-hero.has-art > * { position: relative; z-index: 1; }
+.kv-hero > .kv-map { align-self: flex-start; margin-bottom: auto; }
 .kv-hero.has-art::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(to top, rgb(0 0 0 / .72), transparent); }
 .kv-hero.has-art .mut { color: rgb(255 255 255 / .8); }
 .kv-name { display: flex; flex-direction: column; margin-bottom: 8px; }
@@ -628,9 +734,6 @@ body.x-drag-on .x-side .x-tag:hover { color: var(--t); border-color: color-mix(i
 .kv-prog-h b { color: var(--fg); font-weight: 600; }
 .kv-prog { position: relative; height: 8px; border-radius: var(--r-sm); background: var(--panel2); overflow: hidden; }
 .kv-prog i { position: absolute; inset: 0 auto 0 0; background: var(--acc-solid); border-radius: var(--r-sm); }
-.kv-sw { height: 28px; padding: 0; border: 0; background: none; }
-.kv-sw .mode-b { color: var(--fg2); font-size: 13px; }
-.kv-sw:hover { background: none; }
 .kv-pick { height: 32px; padding: 0 12px; }
 .kv-pick::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 2px 2px 8px; border-right: 1.5px solid var(--mut); border-bottom: 1.5px solid var(--mut); transform: rotate(45deg); }
 #kvkFilter .kv-pop { left: 0; right: auto; width: 190px; padding: 6px; max-height: 60vh; overflow: auto; }
@@ -699,8 +802,10 @@ body.x-drag-on .x-side .x-tag:hover { color: var(--t); border-color: color-mix(i
 .kv-nums span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .kv-nums small { font-size: 12px; }
 .kv-nums b { font-size: 13px; color: var(--fg); }
-.kv-open { display: flex; align-items: center; justify-content: center; height: 34px; text-decoration: none; color: var(--fg); margin-top: auto; }
-@media (max-width: 640px) { .kv-grid { grid-template-columns: 1fr; padding: 10px; } }.kv-open.off { opacity: .4; cursor: default; }
+.kv-acts { display: flex; gap: 8px; }
+.kv-acts .btn { flex: 1 1 0; justify-content: center; height: 34px; color: var(--fg); text-decoration: none; }
+.kv-acts .off { opacity: .4; cursor: default; }
+@media (max-width: 640px) { .kv-grid { grid-template-columns: 1fr; padding: 10px; } }
 :root { --sort-both: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath d='M5 1 1.5 4.6h7zM5 11 1.5 7.4h7z'/%3E%3C/svg%3E"); }
 .kv-ctl { flex-wrap: wrap; align-items: center; gap: 10px; }
 .kv-find { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--panel); color: var(--mut); }
@@ -1583,7 +1688,7 @@ a.k-status[href] { text-decoration: none; cursor: pointer; transition: backgroun
 a.k-status[href]:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
 a.k-status[href]:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 /* KvK progress from the game: the phases on the bar (Start blue, Battle red as the Battle tag, Summary purple), now as
-   a white line, a dot per milestone (behemoth lair gold diamond, pass teal gate, quest grey dot), the phases' line */
+   a white line, the phases' line */
 .kv-track { position: relative; }
 .kv-track .kv-prog { overflow: hidden; }
 .kv-ph { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--ph) 45%, #16181d); }
@@ -1591,156 +1696,28 @@ a.k-status[href]:focus-visible { outline: 2px solid currentColor; outline-offset
 .kv-ph i { position: absolute; inset: 0 auto 0 0; background: var(--ph); }
 .p0 { --ph: #4f8cff; } .p1 { --ph: #ff5c78; } .p2 { --ph: #b5943f; } /* on the dark timeline: the accent, red, gold */
 .kv-now { position: absolute; top: -4px; width: 2px; height: 16px; margin-left: -1px; border-radius: 1px; background: var(--fg); text-decoration: none; pointer-events: none; }
-.kv-mk { position: absolute; top: 50%; display: grid; place-items: center; width: 22px; height: 22px; margin: -11px 0 0 -11px; padding: 0; border: 0; background: none; color: var(--mk); cursor: pointer; z-index: 1; }
-.kv-mk svg { width: 11px; height: 11px; fill: currentColor; transition: transform var(--m-in) var(--m-ease); }
-.kv-mk:hover svg, .kv-mk:focus-visible svg { transform: scale(1.35); }
-.kv-mk:focus-visible { outline: 2px solid var(--fg); outline-offset: -3px; border-radius: 50%; }
-.kv-mk.boss { --mk: #b5943f; } .kv-mk.pass { --mk: #4f8cff; } .kv-mk.quest { --mk: #c9ced8; }
-.kv-mk.quest svg { width: 8px; height: 8px; }
-.kv-mk.past svg { fill: color-mix(in srgb, var(--mk) 55%, #1c2029); } /* gone by: a darker solid colour, no alpha */
-.kv-mk.now svg { transform: scale(1.3); }
 .kv-phases { display: flex; flex-wrap: wrap; gap: 4px 16px; min-height: 18px; font-size: 12px; color: var(--fg2); }
 .kv-phase { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .kv-phase i { width: 8px; height: 8px; border-radius: 50%; background: var(--ph); }
 .kv-phase b { font-weight: 500; }
 .kv-phase.on b { color: var(--fg); font-weight: 700; }
-.kv-mkpop { position: fixed; z-index: 1000; display: flex; flex-direction: column; gap: 10px; width: max-content; max-width: min(320px, calc(100vw - 16px)); padding: 10px 12px; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--panel); color: var(--fg); box-shadow: 0 8px 28px rgb(0 0 0 / .45); text-shadow: none; pointer-events: none; }
-.kv-mkpop[hidden] { display: none; }
-.kv-mkrow { display: flex; flex-direction: column; gap: 3px; }
-.kv-mkrow + .kv-mkrow { padding-top: 10px; border-top: 1px solid var(--edge); }
-.kv-mkh { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; font-weight: 600; letter-spacing: .02em; }
-.kv-mkk { color: var(--mk); text-transform: uppercase; }
-.kv-mkrow.boss { --mk: var(--gold); } .kv-mkrow.pass { --mk: var(--acc); } .kv-mkrow.quest { --mk: var(--fg2); }
-.kv-mks { color: var(--mut); }
-.kv-mks.on { color: var(--up, #3ccf7a); }
-.kv-mkrow b { font-size: 14px; font-weight: 700; }
-.kv-mkt { font-size: 12px; color: var(--fg2); font-variant-numeric: tabular-nums; }
-.kv-mkrow small { font-size: 12px; line-height: 1.4; color: var(--mut); }
-.kv-mkf { font-size: 11px; color: var(--mut); }
 .has-art .kv-ph + .kv-ph { border-left-color: #14171d; }
 .has-art .kv-now { background: #fff; }
 .has-art .kv-phases { color: rgb(255 255 255 / .85); }
 .has-art .kv-phase.on b { color: #fff; }
-.kv-mko { font-size: 13px; font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; } /* when a lair or pass opens on the map */
 #kMeta.k-kvk .k-prog { text-shadow: none; } /* the KvK frame has its own dark ground */
-/* a pass: the game's stone gate, bigger than the other dots, its level in Roman numerals under it */
-.kv-mk.pass { width: 30px; height: 30px; margin: -15px 0 0 -15px; z-index: 2; }
-.kv-mk.pass img { width: 26px; height: 26px; object-fit: contain; transition: transform var(--m-in) var(--m-ease); }
-.kv-mk.pass:hover img, .kv-mk.pass:focus-visible img, .kv-mk.pass.now img { transform: scale(1.2); }
-/* milestones gone by: the same size, dimmed (a smaller one read as a broken icon) */
-.kv-mk.past img { filter: brightness(.6) saturate(.5); opacity: .7; }
-.kv-mk.past .kv-mkd { opacity: .6; }
-
-/* a behemoth: the game's avatar of it on the bar, when its lair opens under it; smaller once gone by, like a pass */
-.kv-mk.boss:has(img) { width: 36px; height: 36px; margin: -18px 0 0 -18px; z-index: 2; }
-.kv-mk.boss img { width: 34px; height: 34px; object-fit: contain; transition: transform var(--m-in) var(--m-ease); }
-.kv-mk.boss:hover img, .kv-mk.boss:focus-visible img, .kv-mk.boss.now img { transform: scale(1.2); }
-.kv-mkti { display: block; font-size: 11px; color: #e8c877; font-style: italic; margin-top: 1px; }
-.kv-mkav { width: 22px; height: 22px; object-fit: contain; vertical-align: -6px; margin-right: 6px; }
-/* under a gate or a behemoth, on the open / end days' line: the gate's level, the day it opens */
-.kv-mkd { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: -3px; display: flex; align-items: baseline; gap: 3px; line-height: 1; white-space: nowrap; pointer-events: none; }
-.kv-mkd b { font-size: 11px; font-weight: 800; letter-spacing: .02em; color: #f2d58a; font-family: Georgia, "Times New Roman", serif; }
-.kv-mkd i { font-style: normal; font-size: 9px; font-weight: 600; color: #e8c877; font-variant-numeric: tabular-nums; }
-.kv-mk.edge .kv-mkd i, .kv-mk.nodate .kv-mkd i { display: none; }
-.kv-ends span { color: #e8c877; font-weight: 600; } /* the open and end days, the colour of the milestones' */
 .kv-prog-h .kv-phases { display: inline-flex; flex-wrap: nowrap; gap: 14px; min-height: 0; vertical-align: top; position: relative; z-index: 3; }
 .kv-prog-h .kv-phases:not(:empty) { margin-right: 12px; }
 
-/* the KvK page: the schedule in 2 rows above the name, bigger than the Kingdom page's one-line bar (a calendar to keep) */
-.kv-sched { display: flex; flex-direction: column; padding: 12px 18px 10px; border-radius: var(--r-md, 10px); background: rgb(8 10 14 / .62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.kv-sched > .kv-prog-h:first-child { font-size: 15px; margin-bottom: 4px; }
-.kv-sched .kv-prog-h .kv-phases { gap: 22px; font-size: 14px; }
-.kv-sched .kv-phase i { width: 10px; height: 10px; }
-.kv-sched .kv-track { margin-top: 44px; }
-.kv-sched .kv-prog { height: 12px; }
-.kv-sched .kv-now { top: -6px; width: 3px; height: 24px; margin-left: -1.5px; }
-.kv-sched .kv-ends { font-size: 14px; margin-top: 16px; }
-.kv-sched .kv-ends + .kv-track { margin-top: 46px; }
-.kv-sched .kv-mk { width: 28px; height: 28px; margin: -14px 0 0 -14px; }
-.kv-sched .kv-mk svg { width: 15px; height: 15px; }
-.kv-sched .kv-mk.quest svg { width: 11px; height: 11px; }
-.kv-sched .kv-mk.pass { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
-.kv-sched .kv-mk.pass img { width: 42px; height: 42px; }
-.kv-sched .kv-mk.boss:has(img) { width: 54px; height: 54px; margin: -27px 0 0 -27px; }
-.kv-sched .kv-mk.boss img { width: 52px; height: 52px; }
-.kv-sched .kv-mkd { margin-top: -6px; gap: 4px; }
-.kv-sched .kv-mkd b { font-size: 15px; }
-.kv-sched .kv-mkd i { font-size: 13px; }
 .kv-hero .kv-name { margin-bottom: 6px; }
 .kv-hero .kv-name h2 { font-size: 34px; }
 .kv-hero .kv-name .mut { font-size: 16px; }
-.kv-mk.up .kv-mkd { top: auto; bottom: 100%; margin: 0 0 -6px; }
-.kv-mkd .kv-hm { font-style: normal; }
-/* an Ancestor Statue's opening: a ring under the lairs and passes (Runic teal, Supreme violet), no label (its time is on the card) */
-.kv-mk.statue { --mk: #3fc7b5; z-index: 1; } .kv-mk.statue.l2 { --mk: #b58cff; }
-.kv-mk.statue { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
-.kv-mk.statue img { width: 22px; height: 22px; object-fit: contain; filter: drop-shadow(0 0 2px var(--mk)); transition: transform var(--m-in) var(--m-ease); }
-.kv-mk.statue:hover img, .kv-mk.statue:focus-visible img, .kv-mk.statue.now img { transform: scale(1.25); }
-.kv-mk.statue .kv-mkd i { color: #8fe3d6; } .kv-mk.statue.l2 .kv-mkd i { color: #cdb5ff; } /* its day in its kind's colour */
-.kv-sched .kv-mk.statue.up .kv-mkd { margin-bottom: 10px; } /* above, clear of the big lair and gate pictures beside it */
-.kv-sched .kv-mk.statue:not(.up) .kv-mkd { margin-top: 8px; }
-.kv-sched .kv-mk.statue { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
-.kv-sched .kv-mk.statue img { width: 28px; height: 28px; }
-/* the Calendar layout (View menu; a phone's default): tiles instead of the bar (kvk.js tiles()), one per milestone in time order */
-.kv-tiles { display: none; }
-.kv-sched.cal > .kv-track, .kv-sched.cal > .kv-ends { display: none; }
-.kv-sched.cal .kv-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin-top: 12px; }
-.kv-sched.cal .kv-tiles:empty { display: none; }
-.kv-tile { --mk: var(--fg2); display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 8px 4px 7px; border: 1px solid rgb(255 255 255 / .1); border-bottom: 2px solid color-mix(in srgb, var(--mk) 70%, transparent); border-radius: var(--r-md, 8px); background: rgb(255 255 255 / .05); color: var(--fg); font: inherit; line-height: 1.15; cursor: pointer; transition: background var(--m-in) var(--m-ease); }
-.kv-tile:hover { background: rgb(255 255 255 / .1); }
-.kv-tile.boss { --mk: #b5943f; } .kv-tile.pass { --mk: #4f8cff; } .kv-tile.statue { --mk: #3fc7b5; } .kv-tile.statue.l2 { --mk: #b58cff; }
-.kv-tile.phase { cursor: default; background: transparent; border-style: dashed; border-bottom-width: 1px; justify-content: flex-end; border-color: color-mix(in srgb, var(--ph, var(--mut)) 55%, transparent); }
-.kv-tpic { position: relative; display: grid; place-items: center; width: 60px; height: 60px; margin-bottom: 2px; }
-.kv-tpic img { width: 60px; height: 60px; object-fit: contain; }
-.kv-tpic svg { width: 20px; height: 20px; fill: var(--mk); }
-.kv-tlv { position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%); font: 800 14px/1 Georgia, "Times New Roman", serif; color: #f2d58a; text-shadow: 0 1px 2px #000; }
-.kv-tile.phase .kv-tpic { width: auto; }
-.kv-tph { max-width: 100%; padding: 0 2px; font-size: 14px; font-weight: 700; line-height: 1.1; text-align: center; color: var(--ph, var(--mut)); }
-.kv-tph.end { color: var(--fg2); }
-.kv-tname { max-width: 100%; overflow: hidden; font-size: 12px; color: var(--fg2); text-align: center; white-space: nowrap; text-overflow: ellipsis; }
-.kv-tday { font-size: 15px; font-weight: 700; color: #e8c877; font-variant-numeric: tabular-nums; }
-.kv-tile > i { font-style: normal; font-size: 13px; color: var(--fg2); font-variant-numeric: tabular-nums; }
-.kv-tile.past { opacity: .5; } .kv-tile.past img { filter: saturate(.5); }
-.kv-tile.now { border-color: var(--up, #3ccf7a); background: color-mix(in srgb, var(--up, #3ccf7a) 14%, transparent); }
-.kv-tile.soon { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc) inset; }
-.kv-tile:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
-.kv-mode-seg { display: flex; margin-bottom: 12px; }
-.kv-mode-seg button { flex: 1; }
-@media (max-width: 600px) { /* a phone: 4 tiles a row at 390 px, no name (it is on the card) */
-  .kv-sched.cal .kv-tiles { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; margin-top: 10px; }
-  .kv-tile { padding: 6px 2px 5px; gap: 1px; }
-  .kv-tpic, .kv-tpic img { width: 46px; height: 46px; }
-  .kv-tpic svg { width: 16px; height: 16px; }
-  .kv-tlv { font-size: 12px; bottom: -3px; }
-  .kv-tname { display: none; }
-  .kv-tph { font-size: 12px; }
-  .kv-tday { font-size: 13px; }
-  .kv-tile > i { font-size: 11px; }
-}
-.kv-mkrow.statue { --mk: #3fc7b5; }
-/* the schedule's View button after the progress text */
-.kv-prog-r { display: inline-flex; align-items: center; gap: 10px; }
-.kv-view .btn { padding: 4px 10px; font-size: 13px; }
-.kv-view-pop { position: fixed; top: 0; left: 0; text-shadow: none; z-index: 1000; }
-.kv-track.short .kv-hm { display: none; } /* a narrow bar: the day only, the hour is on the card */
-.kv-sched > .kv-prog-h:first-child { flex-wrap: wrap; row-gap: 4px; }
-.kv-sched .kv-prog-h .kv-phases { flex-wrap: wrap; row-gap: 4px; }
-@media (max-width: 600px) { /* a phone: the phases on their own lines, smaller milestones */
-  .kv-sched { padding: 10px 10px 8px; }
-  .kv-sched .kv-prog-h .kv-phases { gap: 4px 14px; font-size: 13px; }
-  .kv-sched .kv-mk.pass, .kv-sched .kv-mk.boss:has(img) { width: 34px; height: 34px; margin: -17px 0 0 -17px; }
-  .kv-sched .kv-mk.pass img, .kv-sched .kv-mk.boss img { width: 32px; height: 32px; }
-  .kv-sched .kv-mkd b { font-size: 12px; }
-  .kv-sched .kv-mkd i { font-size: 11px; }
-  .kv-sched .kv-ends { font-size: 12px; margin-top: 12px; }
-  .kv-sched .kv-track { margin-top: 36px; }
-  .kv-sched .kv-ends + .kv-track { margin-top: 38px; }
+@media (max-width: 600px) {
   .kv-hero .kv-name h2 { font-size: 28px; }
   .kv-hero .kv-name .mut { font-size: 14px; }
 }
 
-/* a phone, the Kingdom page's KvK block: the bar in 2 rows (kinfo.js), the labels that would collide lifted over their
-   milestone, the phases on their own line; the season's picture covers the whole block, whatever its shape */
+/* a phone, the Kingdom page's KvK block: the bar in 2 rows (kinfo.js), the phases on their own line; the season's picture covers the whole block, whatever its shape */
 @media (max-width: 600px) {
   #kingdomTop, #kingdomTop.art-wide { --art-at: center top / cover; }
   /* no fade from the left: the block takes the whole width, the picture goes on behind all of it */
@@ -1764,7 +1741,6 @@ a.k-status[href]:focus-visible { outline: 2px solid currentColor; outline-offset
    the tabs one line that scrolls, the camps / kingdoms switch on the left with the link to all KvKs across from it */
 @media (max-width: 600px) {
   #kvkPage .kv-hero { padding: 14px; }
-  #kvkPage .kv-hero .kv-sched { margin-inline: -4px; }
   #kvkPage .tbl-bar { padding-inline: 16px; }
   .kv-tabs { display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .kv-tabs::-webkit-scrollbar { display: none; }
@@ -1803,9 +1779,9 @@ a.k-status[href]:focus-visible { outline: 2px solid currentColor; outline-offset
 .xp-list li.cur b { color: var(--acc); }
 .xp-list li.off { opacity: .45; }
 .xp-foot { flex: none; display: flex; justify-content: flex-end; }
-.xp-foot .btn { min-width: 96px; height: 34px; }
+.xp-foot .btn { min-width: 96px; height: 34px; justify-content: center; }
 @media (max-width: 640px) {
-  .dlg.xp { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+  .dlg:is(.xp, .xm) { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
   .xp-list li { grid-template-columns: minmax(80px, 1fr) auto auto 18px; gap: 10px; }
   .xp-list li span { font-size: 11px; }
 }
@@ -2043,7 +2019,8 @@ a.k-pair-s:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 }
 @container (min-width: 1472px) { #dv.dv-fit .dv-out > .kv-sec { margin-inline: 0; } } /* the KvK page's cards, in line with its head */
 /* Matchup: the same middle column as the rankings, not edge to edge */
-#cmp > * { box-sizing: border-box; max-width: 1440px; margin-inline: auto; }
+#cmp > *, #cmp > .x-pair > * { box-sizing: border-box; max-width: 1440px; margin-inline: auto; }
+#cmp > .x-pair, #cmp > .x-pair > .x-kvk:has(.x-mv) { max-width: none; } /* the KvK's map: the whole page's width */
 /* the KvK info (Kingdom page): the kingdom shown and its camp framed in a faint gold, 1px; the camp and its kingdom
    open under it are one frame (no line between them) */
 .tbl tr.kv-cur > td { --g: color-mix(in srgb, var(--gold-solid) 45%, transparent); background: color-mix(in srgb, var(--gold-solid) 5%, var(--panel)); box-shadow: inset 0 1px 0 var(--g), inset 0 -1px 0 var(--g); }
@@ -2057,24 +2034,6 @@ a.k-pair-s:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .tbl tr.kv-cur + tr.kv-cur > td:last-child { box-shadow: inset -1px 0 0 var(--g), inset 0 -1px 0 var(--g); }
 /* its pinned first cell too: the panel's own rule for pinned cells (.kv-panel .tbl td.pin) is stronger than the line's */
 .kv-panel .tbl tr.kv-cur > td.pin { background: color-mix(in srgb, var(--gold-solid) 5%, var(--panel)); }
-/* the schedule's View menu: its time zone list, full width under the layout switch */
-.kv-view-pop .kv-tz { display: block; width: 100%; height: 34px; margin: 0 0 12px; padding: 0 8px; border: 1px solid var(--edge); border-radius: var(--r-md, 8px); background: var(--panel); color: var(--fg); font: inherit; font-size: 14px; font-weight: 600; }
-.kv-view-pop .kv-tz option { background: var(--panel); }
-/* the KvK View menu's 40000 Darkling finish: HH : MM boxes, a click shows the box's list under them */
-.kv-view-pop .kv-dk { display: flex; align-items: center; gap: 6px; }
-.kv-view-pop .kv-dk-b { width: 52px; height: 42px; padding: 0; border: 1px solid var(--edge); border-radius: var(--r-md, 8px); background: var(--panel); color: var(--fg); font: inherit; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
-.kv-view-pop .kv-dk-b[aria-expanded="true"] { border-color: var(--acc); background: var(--acc-bg); }
-.kv-view-pop .kv-dk-b:disabled { opacity: .45; cursor: default; }
-.kv-view-pop .kv-dk-c { font-size: 22px; font-weight: 600; color: var(--mut); }
-.kv-view-pop .kv-dk-n { margin-left: 4px; font-size: 12px; color: var(--mut); }
-.kv-view-pop .kv-dk-list { display: grid; gap: 4px; margin-top: 8px; padding: 6px; border: 1px solid var(--line); border-radius: var(--r-md, 8px); background: var(--panel); }
-.kv-view-pop .kv-dk-list[hidden] { display: none; }
-.kv-view-pop .kv-dk-list.kv-dk-h { grid-template-columns: repeat(5, 1fr); }
-.kv-view-pop .kv-dk-list.kv-dk-m { grid-template-columns: repeat(6, 1fr); max-height: 228px; overflow-y: auto; }
-.kv-view-pop .kv-dk-o { height: 30px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--fg); font: inherit; font-size: 13px; font-variant-numeric: tabular-nums; cursor: pointer; }
-.kv-view-pop .kv-dk-o:hover { background: var(--hover); }
-.kv-view-pop .kv-dk-o.on { background: var(--acc-solid); color: var(--on-acc); font-weight: 600; }
-.kv-view-pop .kv-dark-tip { display: block; margin: 6px 0 12px; font-size: 12px; color: var(--mut); }
 /* a player's merits trades, opened under their row (kvk.js tradeDetail) */
 .kv-trade-det > * { max-width: 760px; margin-inline: auto; }
 .kv-trade-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }

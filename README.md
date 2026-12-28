@@ -15,7 +15,7 @@ Questions, bugs, ideas, or want a kingdom crawled: message me on Discord, **`tra
 
 ## ✨ What it shows
 - 🏰 **Kingdom**: every player over a power step, with totals, charts and a sortable table (compare two days, ± average).
-- ⚔️ **Matchup**: two sides of up to 10 kingdoms each, head to head; kingdoms picked from the ones being paired (by group and seed A–D) or from all.
+- ⚔️ **Matchup**: two sides of up to 12 kingdoms each, head to head; kingdoms picked from the ones being paired (by group and seed A–D) or from all, or both sides filled from a KvK, with the season's map and where each camp starts.
 - 🏆 **Rankings**: kingdoms ranked by power, merits and kills.
 - 🔁 **Migration**: who moved between kingdoms, and when.
 - 👤 **Player card**: click any player name for their numbers now, every metric, and their history over the scans (moves included).
@@ -65,6 +65,10 @@ going `now` = `ranked` + `s1`, the `kingdoms` on them, `history`).
 entry per pairing group (`season`, `updated`, `rows`), a row per kingdom in the game's order with the columns of `cols`
 (`seed` 1-4 = A-D, `power` the game's total). Another region's kingdoms are `1000000xx` (shown as SP-xx), with no scans.
 
+`data/kvk/maps.json` (`tools/kvk_maps_export.py`) has the seasons' maps: picture, the two sides (`teams`, the blue one first) with
+their names, and where each camp starts (`camps`, 0–1 of the picture), how much of its width is empty (`edges`). `data/kvk/match.json` (`tools/kvk_match_export.py`) has the
+KvKs on such a map, paired or running: each kingdom's camp and figures, the totals per camp and per side (Matchup page, a KvK's map details).
+
 `data/kvk/index.json` lists the running KvKs: their camps and kingdoms, the numbers since each opened, each kingdom's
 top 5 players by merits since then (`top`), how many fights its War history has (`wars`) and how many of them are going on (`liveWars`, none when 0).
 `data/kvk/battles/<map>.json` is a KvK map's War history: every fight since it opened (place, start, last clash,
@@ -73,11 +77,10 @@ players). The game gives no more than the top 10 of a fight. Times are UTC.
 `data/kvk/progress/<map>.json` (`tools/kvk_progress_export.py`, only the map an emulator's account is in) is the game's
 Season screen: `phases` (Start, Battle, Summary, End) and `steps`, the milestones (`kind` boss / pass / quest, `start`,
 `end`, `est` when not open yet, names and tasks in Vietnamese and English from the game's strings). The KvK's
-`progress` in `index.json` is when it was read; with it the KvK's progress bar (KvK page, Kingdom top) shows the phases
-and a dot per milestone that shows it on hover, focus or tap.
+`progress` in `index.json` is when it was read; with it the KvK's progress bar (Kingdom top) shows the phases; the milestones are not shown.
 `data/kvk/behemoths.json` (`tools/kvk_behemoth_export.py`) lists the game's behemoths (Creatures screen, the 4 Magma ones as one)
 with their names and pictures in `assets/behemoths/`: `<kind>.png` the avatar, `<kind>_pic.webp` a larger picture. `kind` is the
-number a lair milestone's `boss` names; the bar shows that avatar with the day the lair opens under it.
+number a lair milestone's `boss` names.
 
 | Field | Meaning |
 |---|---|
